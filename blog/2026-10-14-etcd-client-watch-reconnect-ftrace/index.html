@@ -1,0 +1,180 @@
+<!doctype html><html lang=en-US><head><meta charset=utf-8><meta http-equiv=x-ua-compatible content="ie=edge"><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><link rel=preload as=font href=/fonts/vendor/jost/jost-v4-latin-regular.woff2 type=font/woff2 crossorigin><link rel=preload as=font href=/fonts/vendor/jost/jost-v4-latin-500.woff2 type=font/woff2 crossorigin><link rel=preload as=font href=/fonts/vendor/jost/jost-v4-latin-700.woff2 type=font/woff2 crossorigin><script>(()=>{var t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,e=localStorage.getItem("theme");t&&e===null&&(localStorage.setItem("theme","dark"),document.documentElement.setAttribute("data-dark-mode","")),t&&e==="dark"&&document.documentElement.setAttribute("data-dark-mode",""),e==="dark"&&document.documentElement.setAttribute("data-dark-mode","")})()</script><script>window.__LAYOUT_WIDTH_DEFAULT__="standard"</script><script>(()=>{(function(){var t,n={compact:1,standard:1,wide:1,fullscreen:1},s="layout-width-v",o="3",e=null,i=null;try{e=localStorage.getItem("layout-width"),i=localStorage.getItem(s)}catch{}if(i!==o){e==="standard"?e="compact":e==="compact"?e="standard":e==="normal"?e="compact":e==="reading"&&(e="wide");try{e&&localStorage.setItem("layout-width",e),localStorage.setItem(s,o)}catch{}}t=window.__LAYOUT_WIDTH_DEFAULT__||"standard",n[t]||(t="standard"),e&&!n[e]&&(e=null),document.documentElement.setAttribute("data-layout-width",e||t)})()})()</script><link rel=stylesheet href=/main.69bbafb7304f0dd0d1e523824421f9e6c5c895cabdc8e10ba96ae1b5eed48295abc357cac1f3cfaa1cd0cfad0a3e15b7ebd5c92b7d0a29a6456fdfb0939843b7.css integrity="sha512-abuvtzBPDdDR5SOCRCH55sXIlcq9yOELqWrhte7UgpWrw1fKwfPPqhzQz60KPhW369XJK30KKaZFb9+wk5hDtw==" crossorigin=anonymous><noscript><style>img.lazyload{display:none}</style></noscript><meta name=robots content="index, follow"><meta name=googlebot content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"><meta name=bingbot content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"><title>etcd Go SDK 的连接自愈：member 停机时的客户端行为与 ftrace 验证 - MySpace</title><meta name=description content="停掉一个 etcd member，1/5 的客户端连接确实发生了变化，框架却一条断连、重新注册的日志都没打。本文从 etcd client v3 源码讲清 SDK 的内部自愈路径，并用 go-ftrace 直接跟踪到 Watch 流的重连函数。"><link rel=canonical href=/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/><meta property="og:locale" content="en_US"><meta property="og:type" content="article"><meta property="og:title" content="etcd Go SDK 的连接自愈：member 停机时的客户端行为与 ftrace 验证"><meta property="og:description" content="停掉一个 etcd member，1/5 的客户端连接确实发生了变化，框架却一条断连、重新注册的日志都没打。本文从 etcd client v3 源码讲清 SDK 的内部自愈路径，并用 go-ftrace 直接跟踪到 Watch 流的重连函数。"><meta property="og:url" content="/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/"><meta property="og:site_name" content="MySpace"><meta property="article:published_time" content="2026-10-14T14:56:05+08:00"><meta property="article:modified_time" content="2026-10-15T19:51:05+08:00"><meta property="og:image" content="/doks.png"><meta property="og:image:alt" content="MySpace"><meta name=twitter:card content="summary_large_image"><meta name=twitter:site content="@hitzhangjie"><meta name=twitter:creator content="@hitzhangjie"><meta name=twitter:title content="etcd Go SDK 的连接自愈：member 停机时的客户端行为与 ftrace 验证"><meta name=twitter:description content="停掉一个 etcd member，1/5 的客户端连接确实发生了变化，框架却一条断连、重新注册的日志都没打。本文从 etcd client v3 源码讲清 SDK 的内部自愈路径，并用 go-ftrace 直接跟踪到 Watch 流的重连函数。"><meta name=twitter:image content="/doks.png"><meta name=twitter:image:alt content="etcd Go SDK 的连接自愈：member 停机时的客户端行为与 ftrace 验证"><script type=application/ld+json>{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"/#/schema/person/1","name":"","url":"/","sameAs":["https://twitter.com/hitzhangjie","https://www.linkedin.com/in/hitzhangjie/","https://github.com/hitzhangjie"],"image":{"@type":"ImageObject","@id":"/#/schema/image/1","url":"/\u003cnil\u003e","width":null,"height":null,"caption":""}},{"@type":"WebSite","@id":"/#/schema/website/1","url":"/","name":"MySpace","description":"MySpace is a hitzhangjie\u0027s personal space, for blogs, books, journey, thinkings.","publisher":{"@id":"/#/schema/person/1"}},{"@type":"WebPage","@id":"/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/","url":"/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/","name":"etcd Go SDK 的连接自愈：member 停机时的客户端行为与 ftrace 验证","description":"停掉一个 etcd member，1\/5 的客户端连接确实发生了变化，框架却一条断连、重新注册的日志都没打。本文从 etcd client v3 源码讲清 SDK 的内部自愈路径，并用 go-ftrace 直接跟踪到 Watch 流的重连函数。","isPartOf":{"@id":"/#/schema/website/1"},"about":{"@id":"/#/schema/person/1"},"datePublished":"2026-10-14T14:56:05CET","dateModified":"2026-10-15T19:51:05CET","breadcrumb":{"@id":"/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/#/schema/breadcrumb/1"},"primaryImageOfPage":{"@id":"/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/#/schema/image/2"},"inLanguage":"","potentialAction":[{"@type":"ReadAction","target":["/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/"]}]},{"@type":"BreadcrumbList","@id":"/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/#/schema/breadcrumb/1","name":"Breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"WebPage","@id":"/","url":"/","name":"Home"}},{"@type":"ListItem","position":2,"item":{"@id":"/blog2026-10-14-etcd-client-watch-reconnect-ftrace/"}}]},{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"/#/schema/article/1","headline":"etcd Go SDK 的连接自愈：member 停机时的客户端行为与 ftrace 验证","description":"停掉一个 etcd member，1\/5 的客户端连接确实发生了变化，框架却一条断连、重新注册的日志都没打。本文从 etcd client v3 源码讲清 SDK 的内部自愈路径，并用 go-ftrace 直接跟踪到 Watch 流的重连函数。","isPartOf":{"@id":"/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/"},"mainEntityOfPage":{"@id":"/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/"},"datePublished":"2026-10-14T14:56:05CET","dateModified":"2026-10-15T19:51:05CET","author":{"@id":"/#/schema/person/2"},"publisher":{"@id":"/#/schema/person/1"},"image":{"@id":"/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/#/schema/image/2"}}]},{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"/#/schema/person/2","name":null,"sameAs":[]}]},{"@context":"https://schema.org","@graph":[{"@type":"ImageObject","@id":"/blog/2026-10-14-etcd-client-watch-reconnect-ftrace/#/schema/image/2","url":"/doks.png","contentUrl":"/doks.png","caption":"etcd Go SDK 的连接自愈：member 停机时的客户端行为与 ftrace 验证"}]}]}</script><meta name=theme-color content="#fff"><link rel=icon href=/favicon.ico sizes=any><link rel=icon type=image/svg+xml href=/favicon.svg><link rel=apple-touch-icon sizes=180x180 href=/apple-touch-icon.png><link rel=icon type=image/png sizes=32x32 href=/favicon-32x32.png><link rel=icon type=image/png sizes=16x16 href=/favicon-16x16.png><link rel=manifest crossorigin=use-credentials href=/site.webmanifest><script type=text/javascript src='https://platform-api.sharethis.com/js/sharethis.js#property=607868a58d7101001829a8df&product=sop' async></script><style>[alt~=sharing]{border:0;box-shadow:none}div#st-1{text-align:unset}div#st-1 .st-btn{height:24px;padding:0 4px}div#st-1 .st-btn>img{top:4.2px}div#st-2 .st-btn{height:24px;padding:0 4px}div#st-2 .st-btn>img{top:4.2px}</style><script async src="https://www.googletagmanager.com/gtag/js?id=UA-168027530-1"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config","UA-168027530-1")</script></head><body class="blog single d-flex flex-column min-vh-100"><div class=sticky-top><div class=header-bar></div><header class="navbar navbar-expand-lg navbar-light doks-navbar"><nav class="container-xxl flex-wrap flex-lg-nowrap" aria-label="Main navigation"><a class="navbar-brand order-0" href=/ aria-label=MySpace>MySpace
+</a><button class="btn btn-menu order-2 d-block d-lg-none" type=button data-bs-toggle=offcanvas data-bs-target=#offcanvasDoks aria-controls=offcanvasDoks aria-label="Open main menu">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><div class="offcanvas offcanvas-end border-0 py-lg-1" tabindex=-1 id=offcanvasDoks data-bs-backdrop=true aria-labelledby=offcanvasDoksLabel><div class="header-bar d-lg-none"></div><div class="offcanvas-header d-lg-none"><h2 class="h5 offcanvas-title ps-2" id=offcanvasDoksLabel><a class=text-dark href=/>MySpace</a></h2><button type=button class="btn-close text-reset me-2" data-bs-dismiss=offcanvas aria-label="Close main menu"></button></div><div class="offcanvas-body p-4 p-lg-0"><ul class="nav flex-column flex-lg-row align-items-lg-center mt-2 mt-lg-0 ms-lg-2 me-lg-auto"><li class=nav-item><a class="nav-link ps-0 py-1 active" href=/blog/>Blog</a></li><li class=nav-item><a class="nav-link ps-0 py-1" href=/books/>Books</a></li><li class=nav-item><a class="nav-link ps-0 py-1" href=/landscape>Landscape</a></li></ul><hr class="text-black-50 my-4 d-lg-none"><form class="doks-search position-relative flex-grow-1 ms-lg-auto me-lg-2"><input id=search class="form-control is-search" type=search placeholder="Search docs..." aria-label="Search docs..." autocomplete=off><div id=suggestions class="shadow bg-white rounded d-none"></div></form><hr class="text-black-50 my-4 d-lg-none"><ul class="nav flex-column flex-lg-row"><li class=nav-item><a class="nav-link social-link" href=https://twitter.com/hitzhangjie><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-twitter"><path d="M23 3a10.9 10.9.0 01-3.14 1.53 4.48 4.48.0 00-7.86 3v1A10.66 10.66.0 013 4s-4 9 5 13a11.64 11.64.0 01-7 2c9 5 20 0 20-11.5a4.5 4.5.0 00-.08-.83A7.72 7.72.0 0023 3z"/></svg><small class="ms-2 d-lg-none">Twitter</small></a></li><li class=nav-item><a class="nav-link social-link" href=https://github.com/hitzhangjie><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-github"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37.0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44.0 0020 4.77 5.07 5.07.0 0019.91 1S18.73.65 16 2.48a13.38 13.38.0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07.0 005 4.77 5.44 5.44.0 003.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37.0 009 18.13V22"/></svg><small class="ms-2 d-lg-none">GitHub</small></a></li><li class="nav-item layout-width-dropdown"><a class="nav-link layout-width-dropdown-btn" href=# data-bs-toggle=dropdown aria-expanded=false aria-label=切换布局宽度 title=切换布局宽度><span class=lw-icon-standard><svg width="18" height="14" viewBox="0 0 18 14"><rect x="0" y="0" width="3" height="14" rx="1.5"/><rect x="4" y="0" width="11" height="14" rx="1.5"/><rect x="16" y="0" width="2" height="14" rx="1"/></svg>
+</span><span class=lw-icon-compact><svg width="18" height="14" viewBox="0 0 18 14"><rect x="0" y="0" width="5" height="14" rx="1.5"/><rect x="6" y="0" width="8" height="14" rx="1.5"/><rect x="15" y="0" width="2" height="14" rx="1"/></svg>
+</span><span class=lw-icon-wide><svg width="18" height="14" viewBox="0 0 18 14"><rect x="0" y="0" width="2" height="14" rx="1.5"/><rect x="3" y="0" width="14" height="14" rx="1.5"/></svg>
+</span><span class=lw-icon-fullscreen><svg width="18" height="14" viewBox="0 0 18 14"><rect x="0" y="0" width="2" height="14" rx="1"/><rect x="5" y="0" width="8" height="14" rx="1.5"/><rect x="16" y="0" width="2" height="14" rx="1"/></svg></span></a><ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item layout-width-option" data-layout-value=compact>
+<span class=lw-option-icon><svg width="18" height="14" viewBox="0 0 18 14"><rect x="0" y="0" width="5" height="14" rx="1.5"/><rect x="6" y="0" width="8" height="14" rx="1.5"/><rect x="15" y="0" width="2" height="14" rx="1"/></svg>
+</span>紧凑布局</button></li><li><button class="dropdown-item layout-width-option" data-layout-value=standard>
+<span class=lw-option-icon><svg width="18" height="14" viewBox="0 0 18 14"><rect x="0" y="0" width="3" height="14" rx="1.5"/><rect x="4" y="0" width="11" height="14" rx="1.5"/><rect x="16" y="0" width="2" height="14" rx="1"/></svg>
+</span>标准布局</button></li><li><button class="dropdown-item layout-width-option" data-layout-value=wide>
+<span class=lw-option-icon><svg width="18" height="14" viewBox="0 0 18 14"><rect x="0" y="0" width="2" height="14" rx="1.5"/><rect x="3" y="0" width="14" height="14" rx="1.5"/></svg>
+</span>宽松布局</button></li><li><button class="dropdown-item layout-width-option" data-layout-value=fullscreen>
+<span class=lw-option-icon><svg width="18" height="14" viewBox="0 0 18 14"><rect x="0" y="0" width="2" height="14" rx="1"/><rect x="5" y="0" width="8" height="14" rx="1.5"/><rect x="16" y="0" width="2" height="14" rx="1"/></svg>
+</span>全屏布局</button></li></ul></li></ul><hr class="text-black-50 my-4 d-lg-none"><button id=mode class="btn btn-link" type=button aria-label="Toggle user interface mode">
+<span class=toggle-dark><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-moon"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></span>
+<span class=toggle-light><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-sun"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span></button></div></div></nav></header></div><div class="wrap container-xxl" role=document><div class=content><div class="row flex-xl-nowrap" data-layout-width=standard><div class="col-lg-4 col-xl-3 docs-sidebar"><nav class=docs-links aria-label="Main navigation"><h3>Tag List</h3><ol><li><a href=/tags/etcd/>etcd</a></li><li><a href=/tags/go/>go</a></li><li><a href=/tags/ftrace/>ftrace</a></li><li><a href=/tags/ebpf/>ebpf</a></li></ol></nav></div><main class="docs-content col-lg-12 col-xl-10"><h1>etcd Go SDK 的连接自愈：member 停机时的客户端行为与 ftrace 验证</h1><p><small>Posted 2026-10-14 14:56 +0800 by <a class="stretched-link position-relative" href>ZhangJie</a>&nbsp;&dash;&nbsp;<strong>5&nbsp;min read</strong></small><p><div style=display:flex><div>分享:&nbsp;&nbsp;</div><div><div class=sharethis-inline-share-buttons></div></div></div><hr><p class=lead></p><h2 id=问题背景>问题背景 <a href=#%e9%97%ae%e9%a2%98%e8%83%8c%e6%99%af class=anchor aria-hidden=true>#</a><a href=#问题背景 class=anchor aria-hidden=true>#</a></h2><p>场景是这样的：10000 个服务实例，配置里只写了一个 endpoint —— 四层负载均衡（CLB）的地址；CLB 后面是 5 个 member 的 etcd 集群，按最小连接数分摊，每个 member 大约承接 2000 条客户端连接。</p><p>测试内容是停掉其中一个 follower member，观察客户端侧的反应。</p><p>按直觉推，1/5 的实例连接会被切断，etcd session 失效，框架层观测到断连之后重新注册 —— 重新 <code>GetByPrefix</code> 拉一遍节点列表，再 <code>Put</code> 写回自己的 key。10000 个实例里应该有两千来个走这条路。</p><p>实际一条都没有。把框架的断连与重新注册日志全捞一遍：</p><pre><code class=language-bash>find . -iname &quot;*.mesh&quot; | xargs grep -E \
+  'etcd keep alive channel broken|etcd broken, try resume|etcd register service start|etcd register service ok|etcd event watch channel broken'
+</code></pre><p>命中 0 条。</p><p>连接确实动了。etcd 侧的 <code>etcd_mvcc_watcher_total</code> 曲线显示，被停的那个 member 上 watcher 掉到 1246，其余 member 的 watcher 相应上升，而总量全程稳在 19978 没掉过。</p><p><strong>连接层的事实和应用层看到的事实，是两回事。</strong> 这不是 bug，也不是 CLB 的锅，而是 etcd client v3 的设计：SDK 在把错误暴露给应用层之前，先自己把stream重连实现了自愈。</p><h2 id=etcd-client-v3-连接管理>etcd client v3 连接管理 <a href=#etcd-client-v3-%e8%bf%9e%e6%8e%a5%e7%ae%a1%e7%90%86 class=anchor aria-hidden=true>#</a><a href=#etcd-client-v3-连接管理 class=anchor aria-hidden=true>#</a></h2><p>每个业务进程只创建一个 <code>clientv3.Client</code>：</p><pre><code class=language-go>etcdClient, err := clientv3.New(cfg.Registry)
+</code></pre><p>这个 Client 内部持有 1 个 gRPC <code>ClientConn</code>（target 就是 CLB 地址，因为 endpoint 只配了一个），复用在它上面的是多条长寿命 HTTP/2 流。和本次相关的有两条：</p><ul><li><strong>Watch 流</strong>：<code>getAndWatch()</code> 里的 <code>etcdClient.Watch(ctx, prefix, clientv3.WithPrefix(), clientv3.WithRev(rev+1))</code></li><li><strong>LeaseKeepAlive 流</strong>：<code>concurrency.NewSession()</code> → <code>client.KeepAlive(ctx, leaseID)</code></li></ul><p>关键在于，这两条都不是 TCP 短连接，而是<strong>各自带独立内部重连循环</strong>的长生命周期的流。框架层能拿到的信号只有两个：<code>WatchChan</code> 关没关、<code>session.Done()</code> 关没关。下面分别看。</p><h3 id=watch-流recv-出错先重建不关用户-channel>watch 流：Recv 出错先重建，不关用户 channel <a href=#watch-%e6%b5%81recv-%e5%87%ba%e9%94%99%e5%85%88%e9%87%8d%e5%bb%ba%e4%b8%8d%e5%85%b3%e7%94%a8%e6%88%b7-channel class=anchor aria-hidden=true>#</a><a href=#watch-流recv-出错先重建不关用户-channel class=anchor aria-hidden=true>#</a></h3><p><code>watchGrpcStream.run()</code> 处理底层 gRPC 流 <code>Recv</code> 失败的分支：</p><pre><code class=language-go>// vendor/go.etcd.io/etcd/client/v3/watch.go:646-660
+// watch client failed on Recv; spawn another if possible
+case err := &lt;-w.errc:
+    if isHaltErr(w.ctx, err) || toErr(w.ctx, err) == v3rpc.ErrNoLeader {
+        closeErr = err
+        return                       // ← 只有 halt 错误才关闭用户 channel
+    }
+    if wc, closeErr = w.newWatchClient(); closeErr != nil {
+        return
+    }
+    if ws := w.nextResume(); ws != nil {
+        if err := wc.Send(ws.initReq.toPB()); err != nil { ... }
+    }
+</code></pre><p><code>isHaltErr</code> 的判定相当宽松，只有非 <code>Unavailable</code> / <code>Internal</code> 的错误才叫致命：</p><pre><code class=language-go>// vendor/go.etcd.io/etcd/client/v3/client.go:524-541
+func isHaltErr(ctx context.Context, err error) bool {
+    ...
+    // Unavailable codes mean the system will be right back.
+    return ev.Code() != codes.Unavailable &amp;&amp; ev.Code() != codes.Internal
+}
+</code></pre><p>TCP 被 FIN/RST 断开时，gRPC 流 <code>Recv</code> 返回的是 <code>codes.Unavailable</code>，<code>isHaltErr == false</code>，于是走重建分支，用户拿到的 <code>WatchChan</code> 一直开着。重建走 <code>openWatchClient()</code>，带退避重试：</p><pre><code class=language-go>// vendor/go.etcd.io/etcd/client/v3/watch.go:966-998
+// openWatchClient retries opening a watch client until success or halt.
+func (w *watchGrpcStream) openWatchClient() (ws pb.Watch_WatchClient, err error) {
+    backoff := time.Millisecond
+    for {
+        ...
+        if ws, err = w.remote.Watch(w.ctx, w.callOpts...); ws != nil &amp;&amp; err == nil {
+            break
+        }
+        if isHaltErr(w.ctx, err) { return nil, v3rpc.Error(err) }
+        if isUnavailableErr(w.ctx, err) {
+            // retry, but backoff ...
+        }
+    }
+}
+</code></pre><p>而 <code>w.callOpts</code> 里默认带着 <code>WaitForReady(true)</code>：</p><pre><code class=language-go>// vendor/go.etcd.io/etcd/client/v3/options.go:29
+defaultWaitForReady = grpc.WaitForReady(true)
+</code></pre><p>意味着这次调用<strong>不会因为瞬间不可用就快速失败，而是阻塞到 gRPC 连接重新 READY</strong>。这也正是「member 秒级重启不报错」的直接原因。</p><p>重订阅时携带的是「上次已收到的下一个 revision」，所以既不漏事件，也不全量重放：</p><pre><code class=language-go>// vendor/go.etcd.io/etcd/client/v3/watch.go:845-848
+if len(wr.Events) &gt; 0 {
+    nextRev = wr.Events[len(wr.Events)-1].Kv.ModRevision + 1
+}
+ws.initReq.rev = nextRev
+</code></pre><p>SDK 的注释里把语义写得很明白：</p><pre><code class=language-go>// vendor/go.etcd.io/etcd/client/v3/watch.go:68-69
+// Otherwise, as long as the context has not been canceled or timed out,
+// watch will retry on other recoverable errors forever until reconnected.
+</code></pre><h3 id=leasekeepalive-流resetrecv-才是重连入口>LeaseKeepAlive 流：<code>resetRecv()</code> 才是重连入口 <a href=#leasekeepalive-%e6%b5%81resetrecv-%e6%89%8d%e6%98%af%e9%87%8d%e8%bf%9e%e5%85%a5%e5%8f%a3 class=anchor aria-hidden=true>#</a><a href=#leasekeepalive-流resetrecv-才是重连入口 class=anchor aria-hidden=true>#</a></h3><p>租约这条流同理。<code>recvKeepAliveLoop()</code> 的主循环：</p><pre><code class=language-go>// vendor/go.etcd.io/etcd/client/v3/lease.go:427-468
+func (l *lessor) recvKeepAliveLoop() (gerr error) {
+    defer func() {
+        l.mu.Lock()
+        close(l.donec)                    // ← 只有真正退出时才关闭
+        ...
+    }()
+    for {
+        stream, err := l.resetRecv()
+        if err != nil {
+            if canceledByCaller(l.stopCtx, err) { return err }
+        } else {
+            for {
+                resp, err := stream.Recv()
+                if err != nil {
+                    if canceledByCaller(l.stopCtx, err) { return err }
+                    ...
+                    break                     // ← 普通断链只 break，走下面重连
+                }
+                l.recvKeepAlive(resp)
+            }
+        }
+        select {
+        case &lt;-time.After(retryConnWait):    // 500ms
+        case &lt;-l.stopCtx.Done():
+            return l.stopCtx.Err()
+        }
+    }
+}
+</code></pre><p>只有 client 的 <code>stopCtx</code> 被 cancel（也就是 <code>client.Close()</code>）才会退出；普通断链等 500ms 后 <code>resetRecv()</code> 重建流，用<strong>同一个 leaseID</strong> 继续续租。<code>resetRecv()</code> 的实现很短，但语义就是「重新开一条续租流」：</p><pre><code class=language-go>// vendor/go.etcd.io/etcd/client/v3/lease.go:471-491
+// resetRecv opens a new lease stream and starts sending keep alive requests.
+func (l *lessor) resetRecv() (pb.Lease_LeaseKeepAliveClient, error) {
+    sctx, cancel := context.WithCancel(l.stopCtx)
+    stream, err := l.remote.LeaseKeepAlive(sctx, append(l.callOpts, withMax(0))...)
+    if err != nil {
+        cancel()
+        return nil, err
+    }
+
+    l.mu.Lock()
+    defer l.mu.Unlock()
+    if l.stream != nil &amp;&amp; l.streamCancel != nil {
+        l.streamCancel()              // ← 取消旧流，避免旧 TCP 上的流泄漏
+    }
+
+    l.streamCancel = cancel
+    l.stream = stream
+
+    go l.sendKeepAliveLoop(stream)    // ← 在新流上重启「发送续租请求」协程
+    return stream, nil
+}
+</code></pre><p>几个点值得单独说：</p><ol><li><strong>它是一条流式 RPC，不是一次性请求。</strong> <code>l.remote.LeaseKeepAlive(...)</code> 建立的是长寿命双工流，<code>resetRecv</code> 的字面意思就是「重新建立接收侧」。这解释了为什么一条 TCP 断掉后，续租能换个连接继续跑。</li><li><strong>它挂在 <code>l.stopCtx</code> 之下，而不是挂在某条 TCP 连接之下。</strong> <code>sctx</code> 派生自 lessor 的 <code>stopCtx</code>，而 lessor 的生命周期是 client 级的（<code>firstKeepAliveOnce.Do(...)</code> 只启动一次）。所以「换连接 ≠ 换 lessor」，重连对上层 <code>concurrency.Session</code> 完全透明。</li><li><strong><code>withMax(0)</code> + 默认 <code>WaitForReady(true)</code> = 阻塞等待连接恢复。</strong> 一样不会瞬间失败。</li><li><strong>切换动作是原子的三步：先取消旧流 → 更新 <code>l.stream</code> → 在新流上重启发送协程。</strong></li><li><strong>leaseID、<code>ka.deadline</code>、<code>ka.chs</code> 全部保留。</strong> lessor 只关心 <code>l.keepAlives</code> 这个 map，重连不碰它，所以<strong>同一个租约被连续续期，不存在「续租空窗」</strong>。</li></ol><p>把主循环和这里串起来，一次 member 停止期间 SDK 内部实际发生的事是：</p><pre><code class=language-text>sendKeepAliveLoop(旧流) ── 每 ~15s 发 LeaseKeepAliveRequest ──► 旧流 ──► ✗ member 已停
+recvKeepAliveLoop      ── stream.Recv() 返回 Unavailable ──► break
+                       ── canceledByCaller(stopCtx, err)? stopCtx 未取消 → false（不退出）
+                       ── 等待 retryConnWait = 500ms
+                       ── resetRecv()：LeaseKeepAlive(WaitForReady) 阻塞至连接恢复
+                       ── 取到新流 → streamCancel(旧流) → go sendKeepAliveLoop(新流)
+sendKeepAliveLoop(新流) ── 按 ka.nextKeepAlive 继续发送同一 leaseID ──► 新流 ──► ✓ 健康 member
+recvKeepAliveLoop      ── 收到 LeaseKeepAliveResponse(TTL=45) → 刷新 ka.deadline
+</code></pre><p>那 <code>session.Done()</code> 什么时候才会触发？唯一路径是 <code>deadlineLoop()</code> —— TTL 时间内没收到任何 keepalive 响应：</p><pre><code class=language-go>// vendor/go.etcd.io/etcd/client/v3/lease.go:537-554
+func (l *lessor) deadlineLoop() {
+    for {
+        select {
+        case &lt;-time.After(time.Second):
+        case &lt;-l.donec:
+            return
+        }
+        now := time.Now()
+        l.mu.Lock()
+        for id, ka := range l.keepAlives {
+            if ka.deadline.Before(now) {
+                // waited too long for response; lease may be expired
+                ka.close()          // ← 关闭 keepalive channel → session.Done()
+                delete(l.keepAlives, id)
+            }
+        }
+        l.mu.Unlock()
+    }
+}
+</code></pre><p><strong>所以这里只有一个真正的风险临界点：KeepAlive 自愈的耗时有没有超过 lease TTL（本次是 45s）。</strong> 只要重连在 45s 内完成，租约一直被续上，注册 key 不会过期，其他节点也就收不到 Delete 事件。</p><h2 id=应用框架层etcd重新注册>应用框架层etcd重新注册 <a href=#%e5%ba%94%e7%94%a8%e6%a1%86%e6%9e%b6%e5%b1%82etcd%e9%87%8d%e6%96%b0%e6%b3%a8%e5%86%8c class=anchor aria-hidden=true>#</a><a href=#应用框架层etcd重新注册 class=anchor aria-hidden=true>#</a></h2><p>框架层把「SDK 暴露的 channel 关闭」当作断连信号：</p><pre><code class=language-go>// mesh/mesh_etcd.go:258-269   keepalive 通道断开 → resume
+func (m *serviceMesh) runAliveLoop(ch &lt;-chan struct{}, etcdClient *clientv3.Client) {
+    &lt;-ch
+    logger.Warn(&quot;etcd keep alive channel broken&quot;, ...)
+    m.monitorPlugin.ReportMinuteSum(RegistryEtcdKeepaliveBroken, 1)
+    m.resume(etcdClient)
+}
+</code></pre><pre><code class=language-go>// mesh/mesh_etcd.go:278-293   watch 通道断开 → resume
+func (m *serviceMesh) runEventLoop(ch clientv3.WatchChan, etcdClient *clientv3.Client, prefix string) {
+    for !m.closed.Load() {
+        msg, ok := &lt;-ch
+        if !ok {
+            logger.Warn(&quot;etcd event watch channel broken&quot;, ...)
+            m.monitorPlugin.ReportMinuteSum(RegistryEtcdWatchBroken, 1)
+            m.resume(etcdClient)
+            return
+        }
+        m.onWatchResponse(msg)
+    }
+}
+</code></pre><p><code>resume()</code> 会关掉旧 client，随机等 5~25s 之后重新注册：</p><pre><code class=language-go>// mesh/mesh_etcd.go:229-256   resume 会 Close 客户端并随机等待 5~25s 后重注册
+func (m *serviceMesh) resume(etcdClient *clientv3.Client) {
+    if m.closed.Load() { return }
+    if !m.etcdClient.CompareAndSwap(etcdClient, nil) { return }
+    logger.Error(&quot;etcd broken, try resume ...&quot;)
+    ...
+    m.etcdSession.Store(nil)
+    etcdClient.Close()
+    for !m.closed.Load() {
+        randTime := int64(time.Second)*5 + rand.Int63n(int64(time.Second)*20)
+        time.Sleep(time.Duration(randTime))
+        if m.register() { return }
+    }
+}
+</code></pre><p>而 <code>register()</code> 就是重新 <code>GetByPrefix</code> 拉节点列表 + <code>Put</code> 写回自己。</p><p><strong>要点在这里：框架的「断连 → 重注册」是 SDK channel 关闭的下游结果，不是 TCP 断连的直接结果。</strong> 只要 SDK 内部自愈成功，channel 就不会关，框架全程无感 —— 也就不会出现「一个 member 停机，两千个实例同时 <code>GetByPrefix</code> + <code>Put</code>」的场面。之前那个「连接一断就会被框架层观测到，进而引发大面积重连重注册」的担心，前提本身就不成立。</p><h2 id=etcd-client-v3自愈跟踪>etcd client v3自愈跟踪 <a href=#etcd-client-v3%e8%87%aa%e6%84%88%e8%b7%9f%e8%b8%aa class=anchor aria-hidden=true>#</a><a href=#etcd-client-v3自愈跟踪 class=anchor aria-hidden=true>#</a></h2><p>上面的源码只说明了 SDK <strong>设计上</strong>会重建流。这次停 member 时，客户端进程到底有没有真走到这条分支？光看 watcher 曲线还不够 —— 曲线是分钟级粒度，SDK 自愈和框架主动重连都会导致 watcher 迁移到其他 member，两者在曲线上没法区分。</p><p><code>newWatchClient()</code> 正好是 <code>run()</code> 收到旧流错误后调用的重建函数，就是上面 <a href=#watch-%E6%B5%81recv-%E5%87%BA%E9%94%99%E5%85%88%E9%87%8D%E5%BB%BA%E4%B8%8D%E5%85%B3%E7%94%A8%E6%88%B7-channel>Watch 流</a> 那几行代码里的位置。我在运行中的客户端进程上挂 uprobe 跟踪它。命令如下（<code>./testsuite_etcd</code> 是被跟踪的 Go ELF 可执行文件，替换成实际路径）：</p><pre><code class=language-bash>sudo ftrace -u 'go.etcd.io/etcd/client/v3.(*watchGrpcStream).newWatchClient' ./testsuite_etcd
+</code></pre><p>跟踪到的输出：</p><pre><code class=language-text>13 11:54:35.4054 go.etcd.io/etcd/client/v3.(*watchGrpcStream).newWatchClient() { go.etcd.io/etcd/client/v3.(*watchGrpcStream).run+4693 /work/timi/DServer/vendor/go.etcd.io/etcd/client/v3/watch.go:652
+13 11:54:40.8734 005.4681 } go.etcd.io/etcd/client/v3.(*watchGrpcStream).newWatchClient+1573 =&gt; ret0=&amp;go.etcd.io/etcd/api/v3/etcdserverpb.watchWatchClient{ClientStream:interface{}(unknown), value=&lt;unavailable&gt;}, ret1=nil /work/timi/DServer/vendor/go.etcd.io/etcd/client/v3/watch.go:913
+</code></pre><p>让我们来理解下这里的trace输出：<code>/work/timi/DServer/vendor/go.etcd.io/etcd/client/v3/watch.go:652</code> 是源码位置。对照上面的代码，<code>watch.go:652</code> 正是 <code>if wc, closeErr = w.newWatchClient(); closeErr != nil</code> 这一行。</p><p>所以第一行直接证明了：这次跟踪捕获的不是别的地方的调用，就是 <code>run()</code> 里<strong>旧流出错后的重建分支</strong>。</p><p>到这里就不是「根据曲线推测客户端可能迁移了」，而是<strong>直接跟到了 SDK 创建新 Watch 流的调用点</strong>。</p><blockquote><p>这组记录覆盖的是 <strong>Watch 流</strong>，跟踪目标是 <code>newWatchClient()</code>。它本身没有跟踪 <code>LeaseKeepAlive</code> 的 <code>resetRecv()</code>。我们没有再去额外跟踪KeepAlive 那条流的重连行为。</p></blockquote><p>把三样证据合起来看：member 停止后，SDK 的 Watch 流重连分支确实执行了并成功建了新流（ftrace 直接证据）；watcher 总量平稳、只是在不同 member 间迁移（etcd 侧旁证）；框架层一条断连/重注册日志都没有（应用层结果）。三者一致。</p><h2 id=本文小结>本文小结 <a href=#%e6%9c%ac%e6%96%87%e5%b0%8f%e7%bb%93 class=anchor aria-hidden=true>#</a><a href=#本文小结 class=anchor aria-hidden=true>#</a></h2><p>排查 etcd 客户端的连接问题，不能把「底层连接断了」直接等同于「框架观测到 session 断了」。etcd client v3 的 Watch 流和 LeaseKeepAlive 流都自带内部重连：前者在 <code>Recv</code> 返回可恢复错误时调 <code>newWatchClient()</code> 重建，后者在 <code>recvKeepAliveLoop</code> 里等 500ms 调 <code>resetRecv()</code> 重建，且保留同一个 leaseID。只有它们最终把 SDK 暴露的 channel 关掉，应用层框架侧才会观察到并触发框架层的etcd重连。</p><p>真正的风险临界点是 <strong>KeepAlive 自愈耗时 vs lease TTL（45s）</strong>。这次的 single member 秒级重启，SDK 在 5 秒多就完成了 Watch 流重建，离 TTL 还有很大余量，所以框架层完全没被惊动。</p><blockquote><p>如果考虑lease的keepalive操作，通常在45s/3=15s，大约还剩30s的时候发起一次keepalive，这个时间和etcd client sdk自愈重连耗时比，也还有较大的时间余量。</p></blockquote><h2 id=附录>附录 <a href=#%e9%99%84%e5%bd%95 class=anchor aria-hidden=true>#</a><a href=#附录 class=anchor aria-hidden=true>#</a></h2><h3 id=ebpf-工具推荐>ebpf 工具推荐 <a href=#ebpf-%e5%b7%a5%e5%85%b7%e6%8e%a8%e8%8d%90 class=anchor aria-hidden=true>#</a><a href=#ebpf-工具推荐 class=anchor aria-hidden=true>#</a></h3><p>顺带说下这次的跟踪工具 <a href=https://github.com/hitzhangjie/go-ftrace>go-ftrace</a>，是我自己写的 Go 函数调用跟踪工具。它基于 uprobe 在用户态给 Go 函数挂钩子，不用改业务代码、不用重启进程，就能拿到函数调用关系、参数、返回值、耗时和源码位置。这次派上用场的地方很具体：<code>newWatchClient()</code> 是 SDK 内部的私有方法，日志和监控都看不到它，只有把钩子挂到函数入口，才能确认「停 member 时客户端真的走了重建分支、并且建流成功」。</p><p>工具的原理和用法我之前写过两篇：《观测Go函数调用：go-ftrace》和《观测Go函数调用：go-ftrace设计实现》，仓库在 <a href=https://github.com/hitzhangjie/go-ftrace>hitzhangjie/go-ftrace</a>，欢迎试用。</p><div class=edit-page><a href=https://github.com/hitzhangjie/myspace/blob/master/content/blog/middlewares/etcd/2026-10-14-etcd-client-watch-reconnect-ftrace.md><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-edit-2"><path d="M17 3a2.828 2.828.0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+Edit this page on GitHub</a></div><div class="docs-navigation d-flex justify-content-between"><a class=ms-auto href=/blog/2026-09-12-vim-p-always-last-y-or-x/><div class="card my-1"><div class="card-body py-2">用了这么多年 Vim，才搞清 p 到底贴的是什么 &rarr;</div></div></a></div></main><div class="docs-toc d-none d-xl-block col-xl-3"><nav class=docs-toc-inner aria-label="Secondary navigation"><div class=page-links><h3>On this page</h3><nav id=TableOfContents><ul><li><ul><li><a href=#问题背景>问题背景</a></li><li><a href=#etcd-client-v3-连接管理>etcd client v3 连接管理</a><ul><li><a href=#watch-流recv-出错先重建不关用户-channel>watch 流：Recv 出错先重建，不关用户 channel</a></li><li><a href=#leasekeepalive-流resetrecv-才是重连入口>LeaseKeepAlive 流：<code>resetRecv()</code> 才是重连入口</a></li></ul></li><li><a href=#应用框架层etcd重新注册>应用框架层etcd重新注册</a></li><li><a href=#etcd-client-v3自愈跟踪>etcd client v3自愈跟踪</a></li><li><a href=#本文小结>本文小结</a></li><li><a href=#附录>附录</a><ul><li><a href=#ebpf-工具推荐>ebpf 工具推荐</a></li></ul></li></ul></li></ul></nav></div></nav></div></div></div></div><footer class="footer text-muted mt-auto"><div class=container-xxl><div class=row><div class="col-lg-8 order-last order-lg-first"><ul class=list-inline><li class=list-inline-item>Powered by <a class=text-muted href=https://www.netlify.com/>Netlify</a>, <a class=text-muted href=https://gohugo.io/>Hugo</a>, and <a class=text-muted href=https://getdoks.org/>Doks</a></li></ul></div><div class="col-lg-8 order-first order-lg-last text-lg-end"><ul class=list-inline></ul></div><div class=col-lg-8 align=right><p><font size=-1>站点构建版本：v0.2.3</font></p></div></div></div></footer><script src=/js/bootstrap.min.2d163d4ded59a8c0f3da8841b92ed2d9704c8b95f58f2b2a155c22cdd00435156a85dae6d60e99bc99453a696faf91eadef75e33b2957a5731188122af562691.js integrity="sha512-LRY9Te1ZqMDz2ohBuS7S2XBMi5X1jysqFVwizdAENRVqhdrm1g6ZvJlFOmlvr5Hq3vdeM7KVelcxGIEir1YmkQ==" crossorigin=anonymous defer></script><script src=/js/highlight.min.1a731f820940167b6fd11a8540a1ae7c4627f4009b13e229c411e9d890612a3f6b618133d96477c2cf238d6faaa28d745cd5141e443aa34f62785510dc873430.js integrity="sha512-GnMfgglAFntv0RqFQKGufEYn9ACbE+IpxBHp2JBhKj9rYYEz2WR3ws8jjW+qoo10XNUUHkQ6o09ieFUQ3Ic0MA==" crossorigin=anonymous defer></script><script src=/main.min.835c7d4dee3649ea76718e49fdc77d48e8876175b70f321e3fa33b894ceba14a946f58edd3572c60bcf2ead75beabd5ac8401006b45bd3c18e1c5079b1648147.js integrity="sha512-g1x9Te42Sep2cY5J/cd9SOiHYXW3DzIeP6M7iUzroUqUb1jt01csYLzy6tdb6r1ayEAQBrRb08GOHFB5sWSBRw==" crossorigin=anonymous defer></script><script src=/index.min.5e607a852a05d09ab23b1c793cb66c73945c6b3458fcce96621fa33e6cb5add620fac9e1d09993b9d6070b83b14bf3d09ddf8468514caaac87883450fc70217c.js integrity="sha512-XmB6hSoF0JqyOxx5PLZsc5RcazRY/M6WYh+jPmy1rdYg+snh0JmTudYHC4OxS/PQnd+EaFFMqqyHiDRQ/HAhfA==" crossorigin=anonymous defer></script></body></html>

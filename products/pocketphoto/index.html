@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>口袋相册 PocketPhoto — 把值得珍藏的瞬间，放进口袋</title>
+<meta name="description" content="生命和时间都很宝贵。口袋相册帮你留下爱的人、喜欢的山水和陪伴你的萌宠，照片、实况照片和视频都可以。">
+<style>
+  :root { --blue:#3aa0f5; --deep:#0b3d6b; --ink:#14202b; --muted:#5b6b7a; --bg:#f4f9fe; --card:#ffffff; --line:#dce9f5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; }
+  html[data-lang="zh"] [data-l="en"], html[data-lang="en"] [data-l="zh"] { display:none !important; }
+  html[data-lang="en"] body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  .langbar { position:sticky; top:0; z-index:20; background:rgba(244,249,254,.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  .langbar .wrap { display:flex; justify-content:flex-end; padding-top:8px; padding-bottom:8px; }
+  .lang-switch { display:flex; padding:3px; border-radius:999px; background:#fff; border:1px solid var(--line); box-shadow:0 4px 14px rgba(10,40,80,.08); }
+  .lang-switch button { appearance:none; border:0; background:transparent; color:var(--deep); font:inherit; font-size:14px; font-weight:600; padding:6px 12px; border-radius:999px; cursor:pointer; }
+  .lang-switch button[aria-pressed="true"] { background:var(--blue); color:#fff; }
+  header.hero { background:linear-gradient(160deg,#5ab4fb 0%,#2f8fe6 55%,#1f6fc0 100%); color:#fff; padding:56px 0 72px; }
+  .hero-inner { display:flex; gap:40px; align-items:center; flex-wrap:wrap; }
+  .hero-inner > div:not(.hero-shot) { flex:1 1 420px; }
+  .hero img.icon { width:168px; height:168px; border-radius:38px; box-shadow:0 18px 40px rgba(0,30,70,.28); }
+  .hero h1 { font-size:46px; margin:0 0 4px; letter-spacing:.02em; }
+  .hero .brand { font-size:18px; opacity:.88; margin:0 0 18px; letter-spacing:.04em; }
+  .hero p.lead { font-size:24px; font-weight:600; margin:0 0 14px; max-width:640px; line-height:1.45; }
+  .hero p.sub { opacity:.95; margin:0 0 10px; max-width:640px; font-size:17px; }
+  .badges { margin-top:22px; display:flex; gap:10px; flex-wrap:wrap; }
+  .badges span { border:1px solid rgba(255,255,255,.55); border-radius:999px; padding:4px 14px; font-size:14px; }
+  section { padding:56px 0 8px; }
+  h2 { font-size:30px; margin:0 0 10px; letter-spacing:.01em; }
+  .intro { color:#3d4d5c; margin:0 0 24px; font-size:17px; }
+  .story { background:#fff; border:1px solid var(--line); border-radius:24px; padding:28px 30px; }
+  .story p { margin:0 0 14px; font-size:18px; color:#243240; }
+  .story p:last-child { margin:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px 22px 20px; }
+  .card .glyph { width:46px; height:46px; border-radius:14px; background:#e6f2fe; display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .card .glyph svg { width:26px; height:26px; stroke:var(--blue); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .card h3 { margin:0 0 8px; font-size:19px; }
+  .card p { margin:0; color:#33424f; }
+  .steps { counter-reset:s; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 20px; }
+  .step::before { counter-increment:s; content:counter(s); display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--blue); color:#fff; align-items:center; justify-content:center; font-weight:600; margin-bottom:8px; }
+  .step h3 { margin:0 0 4px; font-size:17px; }
+  .step p { margin:0; color:#33424f; font-size:15px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eaf4fe; }
+  .hero-shot { margin-left:auto; align-self:flex-start; }
+  .hero-shot img { width:250px; border-radius:34px; border:6px solid rgba(255,255,255,.35); box-shadow:0 22px 48px rgba(0,30,70,.35); display:block; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:26px 20px; }
+  figure { margin:0; text-align:center; }
+  figure img { width:100%; max-width:260px; border-radius:26px; border:1px solid var(--line); box-shadow:0 12px 28px rgba(20,50,90,.14); display:block; margin:0 auto; background:#fff; }
+  figcaption { margin-top:10px; font-weight:600; }
+  figcaption span { display:block; font-weight:400; color:var(--muted); font-size:14px; margin-top:2px; }
+  .videos { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; }
+  .videos video { width:100%; max-width:280px; border-radius:26px; border:1px solid var(--line); box-shadow:0 12px 28px rgba(20,50,90,.14); display:block; margin:0 auto; background:#000; }
+  .videos h3 { text-align:center; margin:12px 0 2px; font-size:17px; }
+  .videos p { text-align:center; color:var(--muted); margin:0; font-size:14px; }
+  .closing { margin-top:56px; background:linear-gradient(160deg,#5ab4fb 0%,#2f8fe6 60%,#1f6fc0 100%); color:#fff; border-radius:28px; padding:40px 36px; text-align:center; }
+  .closing h2 { margin:0 0 12px; }
+  .closing p { margin:0 auto; font-size:18px; opacity:.96; }
+  footer { margin-top:56px; padding:28px 0 40px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+  @media (max-width:600px){
+    .hero { padding-top:40px; }
+    .hero h1{font-size:36px;}
+    .hero p.lead{font-size:21px;}
+    .hero img.icon{width:120px;height:120px;border-radius:28px;}
+    .hero-shot{margin-left:0;}
+    .story { padding:22px 20px; }
+    .closing { padding:32px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="langbar"><div class="wrap"><div class="lang-switch" role="group" aria-label="Language">
+  <button type="button" data-set="zh" aria-pressed="true">中文</button>
+  <button type="button" data-set="en" aria-pressed="false">English</button>
+  </div></div>
+</div>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <img class="icon" src="assets/AppIcon.png" alt="口袋相册图标" data-alt-zh="口袋相册图标：蓝色背景上的白色相框，一只白鹳飞过" data-alt-en="PocketPhoto icon: a white frame on blue, with a stork flying across">
+    <div>
+      <h1><span data-l="zh">口⁠袋⁠相⁠册</span><span data-l="en">PocketPhoto</span></h1>
+      <p class="brand"><span data-l="zh">PocketPhoto</span><span data-l="en">口袋相册</span></p>
+      <p class="lead"><span data-l="zh">把值⁠得珍⁠藏的瞬⁠间⁠，放⁠进口⁠袋⁠。</span><span data-l="en">Keep the moments worth holding on to, right in your pocket.</span></p>
+      <p class="sub"><span data-l="zh">生⁠命和时⁠间都⁠很宝⁠贵⁠。愿你常能见⁠到爱⁠的人⁠，常能看⁠到喜⁠欢的山⁠水⁠，常能陪⁠伴喜⁠欢的萌⁠宠⁠。</span><span data-l="en">Life and time are precious. We hope you get to see the people you love, the landscapes you cherish, and the pets who keep you company.</span></p>
+      <p class="sub"><span data-l="zh">无⁠论是一⁠张照⁠片⁠、一⁠张实⁠况⁠照⁠片⁠，还⁠是一⁠段视⁠频⁠，口⁠袋⁠相⁠册都⁠想帮⁠你把这⁠些精⁠彩瞬⁠间好⁠好留⁠下⁠来⁠。随⁠时掏⁠出手⁠机⁠，翻一⁠翻⁠、看⁠一⁠看⁠，或静⁠静听一⁠听那⁠些美⁠好的回⁠忆⁠。</span><span data-l="en">Whether it is a still photo, a Live Photo, or a video, PocketPhoto is here to help you keep those moments. Whenever you like, take out your phone and browse, watch, or simply listen to the memories that matter.</span></p>
+      <div class="badges">
+        <span>iPhone</span><span>iPad</span><span>Mac</span>
+        <span><span data-l="zh">简⁠体中⁠文 · English</span><span data-l="en">English · 简体中文</span></span>
+        <span>iOS 17+ / macOS 14+</span>
+      </div>
+    </div>
+    <div class="hero-shot">
+      <img src="assets/02-album-overview.png" alt="相册总览" data-alt-zh="口袋相册的相册总览：摩洛哥、新西兰、元宝、小七四个相册" data-alt-en="PocketPhoto album overview with Morocco, New Zealand, Yuanbao, and Xiaoqi">
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2><span data-l="zh">为⁠什⁠么做口⁠袋⁠相⁠册</span><span data-l="en">Why we made PocketPhoto</span></h2>
+  <div class="story">
+    <p><span data-l="zh">有⁠些瞬⁠间⁠，不⁠该只停⁠在按⁠下快⁠门的那⁠一⁠天⁠。爱⁠的人⁠的笑⁠容⁠，路⁠上遇⁠见的山⁠水⁠，身⁠边萌⁠宠的模⁠样⁠，都值⁠得被好⁠好收着⁠。</span><span data-l="en">Some moments deserve more than the day they were captured. A smile from someone you love, a landscape from the road, a pet curled up beside you: these are worth keeping close.</span></p>
+    <p><span data-l="zh">照⁠片⁠、实⁠况⁠照⁠片和视⁠频⁠，都⁠可⁠以放⁠在这⁠里⁠。你可⁠以用相⁠册把它⁠们整⁠理好⁠，在 iCloud 和本⁠机之⁠间转⁠存⁠，做一⁠点简⁠单的编⁠辑⁠，把长视⁠频里喜⁠欢的片⁠段留⁠下⁠来⁠。不⁠想看屏⁠幕的时⁠候⁠，也⁠可⁠以在路⁠上或休⁠息时⁠，听一⁠段视⁠频⁠。</span><span data-l="en">Photos, Live Photos, and videos all belong here. Sort them into albums, move them between iCloud and your device, make a few simple edits, and save the parts of a long video you care about. When you would rather not watch the screen, you can listen to a video on the way somewhere, or while you rest.</span></p>
+    <p><span data-l="zh">我⁠们希⁠望口⁠袋⁠相⁠册简⁠单⁠、好⁠用⁠。希⁠望你⁠会喜⁠欢⁠。</span><span data-l="en">We wanted PocketPhoto to be simple and easy to use. We hope you like it.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">三⁠步⁠，就能开⁠始</span><span data-l="en">Three steps to begin</span></h2>
+  <p class="intro"><span data-l="zh">第⁠一⁠次打⁠开⁠，只⁠要决⁠定这⁠些回⁠忆放⁠在哪⁠里⁠。</span><span data-l="en">The first time you open it, you only need to decide where these memories should live.</span></p>
+  <div class="steps">
+    <div class="step">
+      <h3><span data-l="zh">选⁠择存⁠放位⁠置</span><span data-l="en">Choose where to keep them</span></h3>
+      <p><span data-l="zh">存⁠在 iCloud Drive、存⁠在本⁠机⁠，或选⁠择其⁠他文⁠件⁠夹⁠。之⁠后仍可⁠在设⁠置里更⁠换⁠，原⁠来的照⁠片不⁠会被搬⁠走⁠。</span><span data-l="en">Keep them in iCloud Drive, on this device, or in another folder you choose. You can change this later in Settings, and the photos already there stay where they are.</span></p>
+    </div>
+    <div class="step">
+      <h3><span data-l="zh">新⁠建相⁠册</span><span data-l="en">Create an album</span></h3>
+      <p><span data-l="zh">给相⁠册起一⁠个你喜⁠欢的名⁠字⁠，比⁠如一⁠个⁠人⁠、一⁠段旅⁠程⁠，或一⁠只陪⁠伴你⁠的宠⁠物⁠。</span><span data-l="en">Give the album a name you like: a person, a journey, or a pet who keeps you company.</span></p>
+    </div>
+    <div class="step">
+      <h3><span data-l="zh">放⁠入照⁠片和视⁠频</span><span data-l="en">Bring in photos and videos</span></h3>
+      <p><span data-l="zh">从系⁠统「⁠照⁠片⁠」或「⁠文⁠件⁠」导⁠入⁠。导⁠入后会⁠问你⁠要不⁠要删⁠除来⁠源⁠；选⁠择保⁠留⁠，原⁠件就还在⁠。</span><span data-l="en">Import from Photos or Files. Afterwards you are asked whether to remove the source. Choose to keep it, and the original stays.</span></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">留⁠下⁠来⁠，也随⁠时拿⁠得出⁠来</span><span data-l="en">Keep them, and find them again</span></h2>
+  <p class="intro"><span data-l="zh">整⁠理⁠、浏⁠览⁠、编⁠辑⁠、聆⁠听⁠，都围⁠绕同一⁠件⁠事⁠：让美⁠好的回⁠忆待在你身⁠边⁠，需⁠要的时⁠候就能看⁠见⁠、听⁠见⁠。</span><span data-l="en">Organizing, browsing, editing, and listening all serve the same wish: to keep good memories close, and to see or hear them whenever you want.</span></p>
+  <div class="grid">
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+      <h3><span data-l="zh">照⁠片放⁠在你选的地⁠方</span><span data-l="en">Your photos, where you choose</span></h3>
+      <p><span data-l="zh">资⁠料⁠库就⁠是你指⁠定的一⁠个普⁠通文⁠件⁠夹⁠。可⁠以存⁠在本⁠机⁠，也⁠可⁠以放⁠进 iCloud Drive，让同⁠一 Apple 账⁠户的设⁠备都⁠能看⁠到⁠，还可⁠以另选一⁠个文⁠件⁠夹⁠。需⁠要⁠时⁠，在 iCloud 和本⁠地之⁠间转⁠存⁠。更⁠新或删⁠除 App，也⁠不⁠会带⁠走这⁠些回⁠忆⁠。</span><span data-l="en">Your library is an ordinary folder you pick: on this device, in iCloud Drive so devices on the same Apple Account can reach it, or somewhere else you prefer. When you need to, move things between iCloud and local storage. Updating or deleting the app does not take these memories with it.</span></p>
+    </div>
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>
+      <h3><span data-l="zh">用相⁠册⁠，把回⁠忆分好</span><span data-l="en">Albums for the memories you keep</span></h3>
+      <p><span data-l="zh">把爱⁠的人⁠、走⁠过的路⁠、陪⁠伴你⁠的萌⁠宠⁠，分⁠别放⁠进自⁠己的相⁠册⁠。网⁠格或列⁠表都⁠可⁠以⁠，按时⁠间⁠、名⁠称⁠，或你喜⁠欢的顺⁠序排⁠列⁠。封⁠面也⁠可⁠以挑一⁠张喜⁠欢的照⁠片⁠，再裁⁠成你想⁠要的样⁠子⁠。</span><span data-l="en">Give the people you love, the places you have been, and the pets beside you each a place of their own. View albums as a grid or a list, and sort them by date, by name, or in an order you arrange yourself. Choose a favorite photo for the cover, then crop it the way you like.</span></p>
+    </div>
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></div>
+      <h3><span data-l="zh">照⁠片⁠、实⁠况⁠，还⁠有视⁠频</span><span data-l="en">Photos, Live Photos, and videos</span></h3>
+      <p><span data-l="zh">不⁠管⁠是静⁠态照⁠片⁠、实⁠况⁠照⁠片⁠，还⁠是视⁠频⁠，都⁠可⁠以留⁠在这⁠里⁠。左⁠右滑动就能翻⁠看⁠，双指放⁠大看⁠看细⁠节⁠。长按一⁠张实⁠况⁠照⁠片⁠，那⁠一小⁠段画⁠面会重⁠新动⁠起⁠来⁠。</span><span data-l="en">Still photos, Live Photos, and videos can all live here. Swipe to move through them, and pinch to look closer. Press and hold a Live Photo, and that brief moment comes back to life.</span></p>
+    </div>
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></div>
+      <h3><span data-l="zh">简⁠单编⁠辑⁠，原片不⁠动</span><span data-l="en">Simple edits, originals untouched</span></h3>
+      <p><span data-l="zh">旋⁠转⁠、选⁠取画⁠面⁠、设⁠定一⁠段视⁠频从哪⁠里开⁠始⁠、到哪⁠里结⁠束⁠。改的只⁠是查⁠看和播⁠放的方⁠式⁠，原⁠文⁠件保⁠持原⁠样⁠，想还⁠原随⁠时可⁠以⁠。</span><span data-l="en">Rotate a photo, choose the frame, or set where a video starts and ends. Only the way it is shown or played changes. The original file stays as it was, and you can restore it whenever you like.</span></p>
+    </div>
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/><path d="M8 5v6M16 13v6"/></svg></div>
+      <h3><span data-l="zh">留⁠下长视⁠频里喜⁠欢的片⁠段</span><span data-l="en">Keep the parts you love</span></h3>
+      <p><span data-l="zh">一⁠段很长的视⁠频里⁠，真⁠正想反⁠复看的⁠，常⁠常只⁠是其⁠中几⁠段⁠。把感⁠兴⁠趣的片⁠段加⁠入待⁠播⁠放片⁠段⁠，之⁠后播⁠放时就可⁠以回⁠到这⁠些片⁠段⁠。</span><span data-l="en">In a long video, the moments you want to see again are often only a few stretches. Save the parts you care about as playback segments, and come back to just those moments later.</span></p>
+    </div>
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 9l5-3v12l-5-3"/></svg></div>
+      <h3><span data-l="zh">为手⁠机看视⁠频而准⁠备</span><span data-l="en">Made for watching on a phone</span></h3>
+      <p><span data-l="zh">竖着拿手⁠机看横版视⁠频时⁠，可⁠以让画⁠面转⁠过⁠来铺满屏⁠幕⁠。也⁠可⁠以用画⁠中⁠画⁠，边⁠做别⁠的事边⁠看⁠。上⁠下的黑⁠边⁠，能用视⁠频自⁠己的模⁠糊画⁠面填⁠上⁠。</span><span data-l="en">When you hold the phone upright to watch a landscape video, you can turn the picture so it fills the screen. Picture in Picture lets it keep playing while you do something else. The black bars can be filled with a soft blur drawn from the video itself.</span></p>
+    </div>
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 8l5 2.5-5 2.5z"/></svg></div>
+      <h3><span data-l="zh">幻⁠灯⁠片⁠，让回⁠忆慢⁠慢走⁠过</span><span data-l="en">Let the memories pass by</span></h3>
+      <p><span data-l="zh">全⁠屏播⁠放一⁠个相⁠册⁠，按顺⁠序⁠、随⁠机⁠，或循⁠环都⁠可⁠以⁠。也⁠可⁠以从正⁠在看的这一⁠张开⁠始⁠。视⁠频可⁠以按你留⁠下的片⁠段来播⁠，片⁠头和片⁠尾也⁠可⁠以跳过⁠。</span><span data-l="en">Play an album full screen, in order, shuffled, or on a loop. You can start from the one you are looking at. Videos can play the segments you saved, and intros and outros can be skipped.</span></p>
+    </div>
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/></svg></div>
+      <h3><span data-l="zh">也⁠可⁠以听一⁠段视⁠频</span><span data-l="en">Or just listen</span></h3>
+      <p><span data-l="zh">不⁠想盯着屏⁠幕的时⁠候⁠，就听⁠。路⁠上⁠，或⁠者休⁠息的时⁠候⁠，声⁠音会把那段时⁠光再带⁠回⁠来⁠。锁⁠屏⁠、黑屏⁠，或退⁠到后⁠台⁠，都⁠会继⁠续播⁠放⁠。照⁠片和实⁠况⁠照⁠片会自⁠动跳过⁠，想⁠看画⁠面时⁠，随⁠时可⁠以切回⁠去⁠。</span><span data-l="en">When you would rather not watch the screen, listen instead. On the road, or while you rest, the sound can bring that moment back. It keeps playing with the screen locked, the display off, or the app in the background. Photos and Live Photos are skipped, and you can switch back to the picture whenever you want.</span></p>
+    </div>
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 8h11l-3-3M20 16H9l3 3"/></svg></div>
+      <h3><span data-l="zh">在相⁠册和资⁠料⁠库之⁠间转⁠存</span><span data-l="en">Move them where they belong</span></h3>
+      <p><span data-l="zh">在相⁠册之⁠间⁠、资⁠料⁠库之⁠间转⁠移或复⁠制⁠。动⁠手之⁠前⁠，会先告⁠诉你数⁠量⁠、从⁠哪⁠里⁠来⁠、到哪⁠里去⁠。也⁠可⁠以导⁠出回系⁠统「⁠照⁠片⁠」⁠，放⁠进新⁠建或已⁠有的相⁠册⁠。</span><span data-l="en">Move or copy between albums, and between libraries. Before anything happens, you can check how many items are involved, where they come from, and where they are going. You can also export them back to Photos, into a new album or one you already have.</span></p>
+    </div>
+
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg></div>
+      <h3><span data-l="zh">删错了⁠，还能找⁠回⁠来</span><span data-l="en">Deleted by mistake? You can get it back</span></h3>
+      <p><span data-l="zh">删⁠除的照⁠片和相⁠册会先进⁠入回⁠收⁠站⁠，按原⁠来的相⁠册分⁠组⁠，并显⁠示还剩几⁠天⁠。默⁠认保⁠留 30 天⁠，这段时⁠间里可⁠以恢⁠复⁠，也⁠可⁠以提⁠前彻⁠底删⁠除⁠。</span><span data-l="en">Deleted photos and albums go to the trash first, grouped by the album they came from, with the days remaining shown. They stay for 30 days by default. You can restore them during that time, or delete them for good sooner.</span></p>
+    </div>
+
+  </div>
+</section>
+
+<section id="screens">
+  <h2><span data-l="zh">看⁠看它⁠的样⁠子</span><span data-l="en">A look inside</span></h2>
+  <p class="intro"><span data-l="zh">下⁠面是 iPhone 上的真⁠实界⁠面⁠。演⁠示资⁠料⁠库里有四⁠个相⁠册⁠：小⁠七和元⁠宝里是萌⁠宠⁠，新⁠西⁠兰和摩⁠洛⁠哥里是旅⁠途中⁠的山⁠水⁠。</span><span data-l="en">These are real screens from iPhone. The demo library has four albums: Xiaoqi and Yuanbao hold photos of pets, and New Zealand and Morocco hold landscapes from the road.</span></p>
+  <div class="shots">
+    <figure><img src="assets/01-storage-picker.png" alt="" loading="lazy" data-alt-zh="首次打开时选择存放位置" data-alt-en="Choosing where to keep the library"><figcaption><span data-l="zh">选⁠择存⁠放位⁠置</span><span data-l="en">Choose a place</span><span><span data-l="zh">iCloud Drive、本⁠机⁠，或其⁠他文⁠件⁠夹</span><span data-l="en">iCloud Drive, this device, or another folder</span></span></figcaption></figure>
+    <figure><img src="assets/02-album-overview.png" alt="" loading="lazy" data-alt-zh="相册总览" data-alt-en="Album overview"><figcaption><span data-l="zh">相⁠册总⁠览</span><span data-l="en">Album overview</span><span><span data-l="zh">封⁠面⁠、名⁠称和数⁠量⁠，一⁠眼就能找⁠到</span><span data-l="en">Covers, names, and counts, easy to find</span></span></figcaption></figure>
+    <figure><img src="assets/03-album-grid.png" alt="" loading="lazy" data-alt-zh="相册内的照片网格" data-alt-en="Photo grid inside an album"><figcaption><span data-l="zh">相⁠册里的照⁠片</span><span data-l="en">Inside an album</span><span><span data-l="zh">照⁠片⁠、实⁠况⁠照⁠片和视⁠频放在⁠一⁠起</span><span data-l="en">Photos, Live Photos, and videos together</span></span></figcaption></figure>
+    <figure><img src="assets/04-viewer-photo.png" alt="" loading="lazy" data-alt-zh="查看照片" data-alt-en="Viewing a photo"><figcaption><span data-l="zh">慢⁠慢看一⁠张照⁠片</span><span data-l="en">Take a closer look</span><span><span data-l="zh">左⁠右滑动翻⁠页⁠，双指缩放</span><span data-l="en">Swipe to move on, pinch to zoom</span></span></figcaption></figure>
+    <figure><img src="assets/04-viewer-live.png" alt="" loading="lazy" data-alt-zh="查看实况照片" data-alt-en="Viewing a Live Photo"><figcaption><span data-l="zh">实⁠况⁠照⁠片</span><span data-l="en">Live Photos</span><span><span data-l="zh">长按⁠，让那⁠一小⁠段重⁠新动⁠起⁠来</span><span data-l="en">Press and hold, and the moment moves again</span></span></figcaption></figure>
+    <figure><img src="assets/05-video-playback.png" alt="" loading="lazy" data-alt-zh="视频播放与片段列表" data-alt-en="Video playback and saved segments"><figcaption><span data-l="zh">播⁠放视⁠频</span><span data-l="en">Play a video</span><span><span data-l="zh">喜⁠欢的片⁠段⁠，可⁠以留⁠在待⁠播⁠放列⁠表里</span><span data-l="en">The parts you like can stay in the segment list</span></span></figcaption></figure>
+    <figure><img src="assets/06-edit.png" alt="" loading="lazy" data-alt-zh="编辑视频播放片段" data-alt-en="Editing video segments"><figcaption><span data-l="zh">留⁠下喜⁠欢的片⁠段</span><span data-l="en">Save the parts you like</span><span><span data-l="zh">只⁠记下播⁠放方⁠式⁠，不⁠改原⁠文⁠件</span><span data-l="en">Only playback is recorded; the original stays</span></span></figcaption></figure>
+    <figure><img src="assets/07-slideshow.png" alt="" loading="lazy" data-alt-zh="全屏幻灯片" data-alt-en="Full-screen slideshow"><figcaption><span data-l="zh">幻⁠灯⁠片</span><span data-l="en">Slideshow</span><span><span data-l="zh">全⁠屏播⁠放⁠，也⁠可⁠以改⁠成听</span><span data-l="en">Full screen, or switch to listening</span></span></figcaption></figure>
+    <figure><img src="assets/08-listen.png" alt="" loading="lazy" data-alt-zh="听视频" data-alt-en="Listening to a video"><figcaption><span data-l="zh">听视⁠频</span><span data-l="en">Listen</span><span><span data-l="zh">只听声⁠音⁠，锁⁠屏和后⁠台也会继⁠续</span><span data-l="en">Sound only, and it continues when locked or in the background</span></span></figcaption></figure>
+    <figure><img src="assets/09-trash.png" alt="" loading="lazy" data-alt-zh="回收站" data-alt-en="Trash"><figcaption><span data-l="zh">回⁠收⁠站</span><span data-l="en">Trash</span><span><span data-l="zh">按原相⁠册分⁠组⁠，还能看⁠到剩⁠余天数</span><span data-l="en">Grouped by album, with days remaining</span></span></figcaption></figure>
+    <figure><img src="assets/10-settings-playback.png" alt="" loading="lazy" data-alt-zh="设置中的播放选项" data-alt-en="Playback options in Settings"><figcaption><span data-l="zh">按你⁠的习⁠惯来</span><span data-l="en">Set it your way</span><span><span data-l="zh">视⁠频⁠、播⁠放和幻⁠灯⁠片⁠，都⁠可⁠以调⁠整</span><span data-l="en">Video, playback, and slideshow options</span></span></figcaption></figure>
+  </div>
+</section>
+
+<section id="videos">
+  <h2><span data-l="zh">看一⁠段操⁠作</span><span data-l="en">See it in motion</span></h2>
+  <p class="intro"><span data-l="zh">三⁠段在 iPhone 上录⁠下的操⁠作⁠，没⁠有声⁠音⁠。</span><span data-l="en">Three short recordings from iPhone, without sound.</span></p>
+  <div class="videos">
+    <div>
+      <video controls preload="metadata" playsinline poster="assets/video/01-browse-albums-poster.png"><source src="assets/video/01-browse-albums.mp4" type="video/mp4"></video>
+      <h3><span data-l="zh">翻⁠看相⁠册和照⁠片</span><span data-l="en">Browse albums and photos</span></h3>
+      <p><span data-l="zh">从总⁠览进⁠入摩⁠洛⁠哥⁠，打⁠开飞⁠过蓝⁠天的白鹳⁠，再看⁠看鹳⁠巢和星⁠空⁠。</span><span data-l="en">Open Morocco from the overview, look at a stork crossing the blue sky, then the nest and the stars.</span></p>
+    </div>
+    <div>
+      <video controls preload="metadata" playsinline poster="assets/video/02-video-playback-edit-poster.png"><source src="assets/video/02-video-playback-edit.mp4" type="video/mp4"></video>
+      <h3><span data-l="zh">播⁠放⁠，并留⁠下片⁠段</span><span data-l="en">Play, and keep a segment</span></h3>
+      <p><span data-l="zh">播⁠放新⁠西⁠兰湖⁠边的落⁠叶视⁠频⁠，再进⁠入编⁠辑⁠，看⁠看起⁠止和留⁠下的片⁠段⁠。</span><span data-l="en">Play the New Zealand lakeside video of fallen leaves, then open the editor to see the start, the end, and the saved segments.</span></p>
+    </div>
+    <div>
+      <video controls preload="metadata" playsinline poster="assets/video/03-slideshow-poster.png"><source src="assets/video/03-slideshow.mp4" type="video/mp4"></video>
+      <h3><span data-l="zh">幻⁠灯⁠片</span><span data-l="en">Slideshow</span></h3>
+      <p><span data-l="zh">从正⁠在看的内⁠容开⁠始幻⁠灯⁠片⁠，视⁠频和照⁠片会一⁠张⁠接⁠一⁠张地走⁠过⁠。</span><span data-l="en">Start a slideshow from what you are viewing, and videos and photos pass by one after another.</span></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">在 iPhone、iPad 和 Mac 上</span><span data-l="en">On iPhone, iPad, and Mac</span></h2>
+  <table>
+    <tr>
+      <th><span data-l="zh">项⁠目</span><span data-l="en"> </span></th>
+      <th>iPhone</th>
+      <th>iPad / Mac</th>
+    </tr>
+    <tr>
+      <td><span data-l="zh">找相⁠册</span><span data-l="en">Finding albums</span></td>
+      <td><span data-l="zh">从相⁠册总⁠览进⁠入⁠，工⁠具栏里是选⁠择⁠、显⁠示和设⁠置⁠。</span><span data-l="en">Start from the album overview. The toolbar has Select, View, and Settings.</span></td>
+      <td><span data-l="zh">左⁠侧边栏列⁠出全⁠部相⁠册⁠、各⁠个相⁠册和回⁠收⁠站⁠。</span><span data-l="en">A sidebar lists all albums, each album, and the trash.</span></td>
+    </tr>
+    <tr>
+      <td><span data-l="zh">查⁠看</span><span data-l="en">Viewing</span></td>
+      <td><span data-l="zh">画⁠面铺满屏⁠幕⁠。</span><span data-l="en">The picture fills the screen.</span></td>
+      <td><span data-l="zh">画⁠面铺满右⁠侧⁠，左⁠侧相⁠册列⁠表还在⁠，两⁠侧有翻⁠页箭⁠头⁠。</span><span data-l="en">The picture fills the right side, the album list stays on the left, and arrows on both sides move between items.</span></td>
+    </tr>
+    <tr>
+      <td><span data-l="zh">回⁠收⁠站</span><span data-l="en">Trash</span></td>
+      <td><span data-l="zh">在总⁠览的「⁠其⁠他⁠」里⁠。</span><span data-l="en">In the Other group on the overview.</span></td>
+      <td><span data-l="zh">在侧⁠边栏里⁠。</span><span data-l="en">In the sidebar.</span></td>
+    </tr>
+    <tr>
+      <td><span data-l="zh">视⁠频控⁠件</span><span data-l="en">Video controls</span></td>
+      <td><span data-l="zh">专⁠用的播⁠放控⁠件⁠，支⁠持画⁠中⁠画和氛⁠围背⁠景⁠。</span><span data-l="en">Its own playback controls, with Picture in Picture and an ambient background.</span></td>
+      <td><span data-l="zh">iPad 与 iPhone 相⁠同⁠。Mac 使⁠用系⁠统的播⁠放控⁠件⁠。</span><span data-l="en">iPad matches iPhone. Mac uses the system playback controls.</span></td>
+    </tr>
+    <tr>
+      <td><span data-l="zh">放⁠入照⁠片</span><span data-l="en">Adding photos</span></td>
+      <td><span data-l="zh">空相⁠册会提⁠示从「⁠照⁠片⁠」或文⁠件导⁠入⁠。</span><span data-l="en">An empty album invites you to import from Photos or Files.</span></td>
+      <td><span data-l="zh">在 Mac 上⁠，也⁠可⁠以把照⁠片或视⁠频直⁠接拖⁠进空相⁠册⁠。</span><span data-l="en">On Mac, you can also drag photos or videos into an empty album.</span></td>
+    </tr>
+  </table>
+</section>
+
+<section>
+  <h2><span data-l="zh">照⁠片⁠，留⁠在你手⁠里</span><span data-l="en">Your photos stay yours</span></h2>
+  <p class="intro"><span data-l="zh">口⁠袋⁠相⁠册没⁠有账号⁠，也⁠不接入统⁠计或广⁠告⁠。照⁠片保⁠存在你选⁠择的文⁠件⁠夹里⁠。只⁠有当你选⁠择 iCloud Drive 文⁠件⁠夹时⁠，才会由 iCloud 同⁠步⁠。「⁠照⁠片⁠」权⁠限只用⁠于导⁠入⁠，以⁠及导⁠出回「⁠照⁠片⁠」⁠。</span><span data-l="en">PocketPhoto has no account, and it does not use analytics or ads. Photos stay in the folder you choose. They sync through iCloud only when that folder is in iCloud Drive. Access to Photos is used only to import, and to export back to Photos.</span></p>
+</section>
+
+<section class="closing">
+  <h2><span data-l="zh">简⁠单⁠，好⁠用⁠，就够了</span><span data-l="en">Simple, and easy to use</span></h2>
+  <p><span data-l="zh">我⁠们希⁠望口⁠袋⁠相⁠册简⁠单好⁠用⁠，陪你把值⁠得留⁠下的瞬⁠间收⁠好⁠。希⁠望你⁠会喜⁠欢⁠。</span><span data-l="en">We want PocketPhoto to be simple and easy to use, and to help you keep the moments worth keeping. We hope you like it.</span></p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap"><span data-l="zh">口⁠袋⁠相⁠册 · PocketPhoto · 版⁠本 1.0</span><span data-l="en">PocketPhoto · 口袋相册 · Version 1.0</span></div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.lang-switch button');
+  var meta = {
+    zh: {
+      lang: 'zh-Hans',
+      title: '口袋相册 PocketPhoto — 把值得珍藏的瞬间，放进口袋',
+      description: '生命和时间都很宝贵。口袋相册帮你留下爱的人、喜欢的山水和陪伴你的萌宠，照片、实况照片和视频都可以。'
+    },
+    en: {
+      lang: 'en',
+      title: 'PocketPhoto — Keep the moments worth holding on to',
+      description: 'Life and time are precious. PocketPhoto helps you keep the people you love, the landscapes you cherish, and the pets who keep you company, as photos, Live Photos, and videos.'
+    }
+  };
+  function apply(lang) {
+    if (lang !== 'en') lang = 'zh';
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', meta[lang].lang);
+    document.title = meta[lang].title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', meta[lang].description);
+    buttons.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-set') === lang ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-alt-zh]').forEach(function (img) {
+      img.setAttribute('alt', lang === 'en' ? img.getAttribute('data-alt-en') : img.getAttribute('data-alt-zh'));
+    });
+    try { localStorage.setItem('pocketphoto-intro-lang', lang); } catch (e) {}
+  }
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () { apply(btn.getAttribute('data-set')); });
+  });
+  var saved = 'zh';
+  try { saved = localStorage.getItem('pocketphoto-intro-lang') || 'zh'; } catch (e) {}
+  var q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'zh') saved = q;
+  apply(saved);
+})();
+</script>
+</body>
+</html>

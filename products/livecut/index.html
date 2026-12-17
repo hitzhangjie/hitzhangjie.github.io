@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveCut — 实况照片拼接 · Stitch LivePhotos</title>
+<meta name="description" content="LiveCut 快速发现并合并重叠的实况照片，拼接为一段流畅视频或新实况照片。支持裁剪、剪辑，释放存储空间——全部在设备端完成，完全隐私。">
+<style>
+  :root { --accent:#8a4f7d; --deep:#4a2a52; --ink:#1d1822; --muted:#6b6070; --bg:#faf6f8; --card:#ffffff; --line:#ecdfe8; --tint:#f6ecf3; --bar:rgba(250,246,248,.94);
+    --hero:linear-gradient(150deg,#6b4378 0%,#4d2f5c 50%,#33234a 100%); }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; }
+  html[data-lang="zh"] [data-l="en"], html[data-lang="en"] [data-l="zh"] { display:none !important; }
+  html[data-lang="en"] body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  img { max-width:100%; height:auto; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  .langbar { position:sticky; top:0; z-index:20; background:var(--bar); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  .langbar .wrap { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:8px; padding-bottom:8px; }
+  .backlink { color:var(--deep); text-decoration:none; font-size:14px; font-weight:600; }
+  .backlink:hover { text-decoration:underline; }
+  .lang-switch { display:flex; padding:3px; border-radius:999px; background:#fff; border:1px solid var(--line); box-shadow:0 4px 14px rgba(10,40,80,.08); }
+  .lang-switch button { appearance:none; border:0; background:transparent; color:var(--deep); font:inherit; font-size:14px; font-weight:600; padding:6px 12px; border-radius:999px; cursor:pointer; }
+  .lang-switch button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+  header.hero { background:var(--hero); color:#fff; padding:56px 0 72px; }
+  .hero-inner { display:flex; gap:36px; align-items:center; flex-wrap:wrap; }
+  .hero-copy { flex:1 1 420px; min-width:0; }
+  .hero-title { display:flex; gap:22px; align-items:center; margin-bottom:18px; }
+  .hero img.icon { width:112px; height:112px; border-radius:26px; box-shadow:0 18px 40px rgba(10,10,40,.32); flex:none; }
+  .hero h1 { font-size:46px; margin:0 0 2px; letter-spacing:.02em; line-height:1.15; }
+  .hero .brand { font-size:18px; opacity:.9; margin:0; letter-spacing:.04em; }
+  .hero p.lead { font-size:24px; font-weight:600; margin:0 0 14px; max-width:640px; line-height:1.45; }
+  .hero p.sub { opacity:.95; margin:0 0 10px; max-width:640px; font-size:17px; }
+  .badges { margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; }
+  .badges > span { border:1px solid rgba(255,255,255,.55); border-radius:999px; padding:4px 14px; font-size:14px; }
+  .cta { margin-top:24px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .store-btn { display:inline-flex; align-items:center; gap:11px; background:#0d0d12; color:#fff; text-decoration:none; border-radius:14px; padding:9px 20px 9px 16px; border:1px solid rgba(255,255,255,.28); box-shadow:0 10px 24px rgba(0,0,0,.22); transition:transform .15s ease, box-shadow .15s ease; }
+  .store-btn:hover { transform:translateY(-1px); box-shadow:0 14px 30px rgba(0,0,0,.28); }
+  .store-btn svg { width:26px; height:26px; fill:#fff; flex:none; }
+  .store-btn small { display:block; font-size:11px; line-height:1.2; opacity:.85; letter-spacing:.02em; }
+  .store-btn strong { display:block; font-size:19px; line-height:1.2; font-weight:600; letter-spacing:.01em; }
+  .cta .price { font-size:14px; opacity:.92; }
+  section { padding:56px 0 8px; }
+  h2 { font-size:30px; margin:0 0 10px; letter-spacing:.01em; }
+  .intro { color:#3d4d5c; margin:0 0 24px; font-size:17px; }
+  .story { background:#fff; border:1px solid var(--line); border-radius:24px; padding:28px 30px; }
+  .story p { margin:0 0 14px; font-size:18px; color:#243240; }
+  .story p:last-child { margin:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px 22px 20px; }
+  .card .glyph { width:46px; height:46px; border-radius:14px; background:var(--tint); display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .card .glyph svg { width:26px; height:26px; stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .card h3 { margin:0 0 8px; font-size:19px; }
+  .card p { margin:0; color:#33424f; }
+  .steps { counter-reset:s; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 20px; }
+  .step::before { counter-increment:s; content:counter(s); display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; align-items:center; justify-content:center; font-weight:600; margin-bottom:8px; }
+  .step h3 { margin:0 0 4px; font-size:17px; }
+  .step p { margin:0; color:#33424f; font-size:15px; }
+  figure { margin:0; text-align:center; }
+  figcaption { margin-top:10px; font-weight:600; }
+  figcaption span { display:block; font-weight:400; color:var(--muted); font-size:14px; margin-top:2px; }
+  .closing { margin-top:56px; background:var(--hero); color:#fff; border-radius:28px; padding:40px 36px; text-align:center; }
+  .closing h2 { margin:0 0 12px; }
+  .closing p { margin:0 auto 24px; font-size:18px; opacity:.96; max-width:680px; }
+  .closing .cta { justify-content:center; margin-top:0; }
+  footer { margin-top:56px; padding:28px 0 40px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+  footer a { color:var(--deep); }
+  .footer-links { margin-top:8px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+  @media (max-width:600px){
+    .hero { padding-top:40px; padding-bottom:52px; }
+    .hero h1{font-size:36px;}
+    .hero p.lead{font-size:21px;}
+    .hero img.icon{width:84px;height:84px;border-radius:20px;}
+    .hero-title { gap:16px; }
+    .story { padding:22px 20px; }
+    .closing { padding:32px 22px; }
+    h2 { font-size:26px; }
+  }
+  .hero-shot { flex:0 1 270px; margin-left:auto; }
+  .hero-shot img { width:100%; max-width:270px; border-radius:34px; border:6px solid rgba(255,255,255,.32); box-shadow:0 22px 48px rgba(10,5,30,.4); display:block; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:26px 20px; }
+  .shots.phone figure img { width:100%; max-width:250px; border-radius:26px; border:1px solid var(--line); box-shadow:0 12px 28px rgba(50,30,60,.16); display:block; margin:0 auto; background:#fff; }
+  .platform { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--deep); background:var(--tint); border-radius:999px; padding:4px 14px; margin:0 0 16px; }
+  .mac-hero { margin-bottom:28px; }
+  .mac-hero img, .shots.mac figure img { width:100%; border-radius:14px; border:1px solid var(--line); box-shadow:0 16px 36px rgba(50,30,60,.16); display:block; background:#fff; }
+  .shots.mac { grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px 24px; }
+  @media (max-width:860px){ .hero-shot { margin:8px auto 0; flex-basis:240px; } }
+  @media (max-width:720px){ .shots.mac { grid-template-columns:1fr; } }
+  @media (max-width:600px){ .shots.phone { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 14px; } }
+</style>
+</head>
+<body>
+
+<div class="langbar"><div class="wrap">
+  <a class="backlink" href="/products/"><span data-l="zh">← 全部产品</span><span data-l="en">← All products</span></a>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-set="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set="en" aria-pressed="false">English</button>
+  </div>
+</div></div>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <div class="hero-title">
+        <img class="icon" src="assets/AppIcon.png" alt="LiveCut 图标" data-alt-zh="LiveCut 图标：暮色渐变背景上的胶片与剪刀" data-alt-en="LiveCut icon: film strips and scissors on a dusk gradient">
+        <div>
+          <h1>LiveCut</h1>
+          <p class="brand"><span data-l="zh">实况照片拼接 · Stitch LivePhotos</span><span data-l="en">Stitch LivePhotos · 实况照片拼接</span></p>
+        </div>
+      </div>
+      <p class="lead"><span data-l="zh">把重叠的实况照片，拼成一段流畅的画面。</span><span data-l="en">Turn overlapping Live Photos into one seamless moment.</span></p>
+      <p class="sub"><span data-l="zh">快速发现并合并重叠的实况照片，拼接为一段流畅视频或新实况照片。支持裁剪、剪辑，释放存储空间——全部在设备端完成，完全隐私。</span><span data-l="en">Quickly find and merge overlapping Live Photos into one seamless video or Live Photo. Trim, crop, and free up storage — all on device, completely private.</span></p>
+      <div class="badges">
+        <span>iPhone · iPad · Mac</span>
+        <span><span data-l="zh">简体中文 · English</span><span data-l="en">English · 简体中文</span></span>
+        <span>iOS 17+ · macOS 14+</span>
+        <span><span data-l="zh">一次性买断 ¥6 / $0.99</span><span data-l="en">One-time purchase $0.99 / ¥6</span></span>
+      </div>
+      <div class="cta">
+        <a class="store-btn" href="https://apps.apple.com/app/id6760590237" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.78c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.97.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.39 0 1.78.74 3 .72 1.24-.02 2.02-1.12 2.78-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.69zM14.1 5.9c.63-.77 1.06-1.83.94-2.9-.91.04-2.01.61-2.67 1.37-.59.68-1.1 1.77-.96 2.81 1.01.08 2.05-.52 2.69-1.28z"/></svg><span><small><span data-l="zh">前往下载</span><span data-l="en">Download on the</span></small><strong>App Store</strong></span></a>
+      </div>
+    </div>
+    <div class="hero-shot">
+      <img src="assets/ios-cn-03.jpg" data-src-zh="assets/ios-cn-03.jpg" data-src-en="assets/ios-en-03.jpg" alt="LiveCut 编辑界面：预览合并后的实况照片，底部是时间线" data-alt-zh="LiveCut 编辑界面：预览合并后的实况照片，底部是时间线" data-alt-en="LiveCut editor: preview of the merged Live Photos with the timeline below" width="900" height="1951">
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2><span data-l="zh">为什么做 LiveCut</span><span data-l="en">Why we made LiveCut</span></h2>
+  <div class="story">
+    <p><span data-l="zh">看到喜欢的画面，我们常常会连着按下几次快门。每张实况照片都带着前后几秒的动态画面，连续拍下的几张之间，有大量内容其实是重复的。</span><span data-l="en">When we see something we like, we often press the shutter a few times in a row. Every Live Photo carries a few seconds of motion before and after the shot, so photos taken back to back repeat a lot of the same footage.</span></p>
+    <p><span data-l="zh">这些重复的片段既占用存储空间，翻看相册时也显得杂乱。LiveCut 会找出这些彼此重叠的实况照片，把它们拼接成一段连续、流畅的视频或一张新的实况照片，让一个瞬间只留下一份完整的记录。</span><span data-l="en">Those duplicate stretches take up storage and make the library feel cluttered. LiveCut finds the Live Photos that overlap and stitches them into one continuous video or a new Live Photo, so a single moment keeps a single, complete record.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">四步，完成拼接</span><span data-l="en">Four steps to a stitched clip</span></h2>
+  <p class="intro"><span data-l="zh">从扫描到清理，整个过程都在你的设备上完成。</span><span data-l="en">From scanning to cleanup, everything happens on your device.</span></p>
+  <div class="steps">
+    <div class="step">
+      <h3><span data-l="zh">扫描</span><span data-l="en">Scan</span></h3>
+      <p><span data-l="zh">LiveCut 自动扫描全部实况照片，找出时间上相互重叠的片段。</span><span data-l="en">LiveCut scans your whole Live Photo library and finds the clips that overlap in time.</span></p>
+    </div>
+    <div class="step">
+      <h3><span data-l="zh">合并</span><span data-l="en">Merge</span></h3>
+      <p><span data-l="zh">选择一组，重叠片段会被拼接成一段连续的视频，可以像播放视频一样预览。</span><span data-l="en">Pick a group, and the overlapping clips are stitched into one continuous video you can preview like any video.</span></p>
+    </div>
+    <div class="step">
+      <h3><span data-l="zh">剪辑与裁剪</span><span data-l="en">Trim &amp; crop</span></h3>
+      <p><span data-l="zh">拖动时间线修剪起止点，按需选择画面比例并调整构图。</span><span data-l="en">Drag the timeline to trim the start and end, then choose an aspect ratio and adjust the framing.</span></p>
+    </div>
+    <div class="step">
+      <h3><span data-l="zh">导出与清理</span><span data-l="en">Export &amp; clean up</span></h3>
+      <p><span data-l="zh">导出为视频或新的实况照片；需要时删除原始重叠实况照片，释放空间。</span><span data-l="en">Export as a video or a new Live Photo, and delete the original overlapping Live Photos if you want to reclaim space.</span></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">拼接得准，也剪得自在</span><span data-l="en">Precise stitching, easy editing</span></h2>
+  <p class="intro"><span data-l="zh">检测、对齐、剪辑和导出，每一步都尽量保留原始画面的质感。</span><span data-l="en">From detection to export, every step is designed to keep the original look of your footage.</span></p>
+  <div class="grid">
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M8.5 11h5"/></svg></div>
+      <h3><span data-l="zh">扫描与检测</span><span data-l="en">Scan &amp; Detect</span></h3>
+      <p><span data-l="zh">自动扫描全部实况照片；按拍摄时间和横竖屏方向智能分组，横屏与竖屏绝不混入同一组。</span><span data-l="en">Automatically scans your entire Live Photo library and groups overlapping Live Photos by time and orientation. Portrait and landscape are never mixed.</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="8" height="12" rx="1.5"/><rect x="13" y="6" width="8" height="12" rx="1.5"/><path d="M9 12h6"/></svg></div>
+      <h3><span data-l="zh">合并与对齐</span><span data-l="en">Merge &amp; Align</span></h3>
+      <p><span data-l="zh">将重叠片段拼接为一段连续、帧级精准对齐的视频；重叠区域自动去重，无抖动、无闪烁；保留原始色彩保真度（P3 广色域、HEVC 编码）。</span><span data-l="en">Stitches overlapping clips into a single continuous video with frame-accurate time alignment, removes duplicate frames in the overlap, and keeps the original color fidelity (P3 wide color, HEVC encoding).</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M7 3v14a2 2 0 0 0 2 2h12"/><path d="M3 7h14a2 2 0 0 1 2 2v12"/></svg></div>
+      <h3><span data-l="zh">剪辑与裁剪</span><span data-l="en">Trim &amp; Crop</span></h3>
+      <p><span data-l="zh">拖动时间线滑块修剪起止点；选择画面比例（全尺寸、16:9、4:3、1:1 或自由比例），拖动裁剪框调整构图。裁剪信息以元数据写入，不裁切像素，导出后仍可在「照片」中调整或还原。</span><span data-l="en">Drag the timeline sliders to trim the start and end, then choose an aspect ratio (Full, 16:9, 4:3, 1:1, or Freeform) and drag the crop rectangle. The crop is written as metadata without cutting pixels, so you can adjust or revert it in Photos later.</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg></div>
+      <h3><span data-l="zh">导出与清理</span><span data-l="en">Export &amp; Clean Up</span></h3>
+      <p><span data-l="zh">可导出为标准视频或新的实况照片（不限时长）；保留原始拍摄时间，在相册中排序自然；可选删除原始重叠实况照片，立即释放存储空间。</span><span data-l="en">Export as a standard video or a new Live Photo of any length. The original capture date is kept, so it sorts naturally in your library. Optionally delete the original overlapping Live Photos to reclaim storage right away.</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <h3><span data-l="zh">隐私优先</span><span data-l="en">Privacy First</span></h3>
+      <p><span data-l="zh">所有处理完全在你的设备上完成，不会上传任何数据。</span><span data-l="en">All processing happens entirely on your device. Nothing is uploaded anywhere.</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><rect x="2.5" y="6" width="19" height="12" rx="2"/></svg></div>
+      <h3><span data-l="zh">iPhone、iPad 与 Mac</span><span data-l="en">iPhone, iPad, and Mac</span></h3>
+      <p><span data-l="zh">在 iPhone 和 iPad 上随手拼接，也可以在 Mac 的大屏幕上细看时间线、仔细裁剪构图。</span><span data-l="en">Stitch on the go with iPhone and iPad, or use the larger Mac screen to inspect the timeline and fine-tune the crop.</span></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">界面一览</span><span data-l="en">A look inside</span></h2>
+  <div class="platform">iPhone</div>
+  <div class="shots phone">
+    <figure>
+      <img src="assets/ios-cn-01.jpg" data-src-zh="assets/ios-cn-01.jpg" data-src-en="assets/ios-en-01.jpg" alt="LiveCut：在「照片」图库中浏览全部实况照片" data-alt-zh="LiveCut：在「照片」图库中浏览全部实况照片" data-alt-en="LiveCut: See all your Live Photos in the library" width="900" height="1951" loading="lazy">
+      <figcaption><span data-l="zh">浏览实况照片</span><span data-l="en">Browse Live Photos</span><span><span data-l="zh">在「照片」图库中浏览全部实况照片</span><span data-l="en">See all your Live Photos in the library</span></span></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/ios-cn-02.jpg" data-src-zh="assets/ios-cn-02.jpg" data-src-en="assets/ios-en-02.jpg" alt="LiveCut：自动归为一组的重叠实况照片" data-alt-zh="LiveCut：自动归为一组的重叠实况照片" data-alt-en="LiveCut: Overlapping Live Photos grouped automatically" width="900" height="1951" loading="lazy">
+      <figcaption><span data-l="zh">查看重叠分组</span><span data-l="en">Review a group</span><span><span data-l="zh">自动归为一组的重叠实况照片</span><span data-l="en">Overlapping Live Photos grouped automatically</span></span></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/ios-cn-03.jpg" data-src-zh="assets/ios-cn-03.jpg" data-src-en="assets/ios-en-03.jpg" alt="LiveCut：预览拼接结果，拖动时间线修剪起止点" data-alt-zh="LiveCut：预览拼接结果，拖动时间线修剪起止点" data-alt-en="LiveCut: Preview the stitched result and trim the timeline" width="900" height="1951" loading="lazy">
+      <figcaption><span data-l="zh">合并预览与剪辑</span><span data-l="en">Preview &amp; trim</span><span><span data-l="zh">预览拼接结果，拖动时间线修剪起止点</span><span data-l="en">Preview the stitched result and trim the timeline</span></span></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/ios-cn-04.jpg" data-src-zh="assets/ios-cn-04.jpg" data-src-en="assets/ios-en-04.jpg" alt="LiveCut：导出为视频，或导出为实况照片" data-alt-zh="LiveCut：导出为视频，或导出为实况照片" data-alt-en="LiveCut: Export as a video or as a Live Photo" width="900" height="1951" loading="lazy">
+      <figcaption><span data-l="zh">选择导出方式</span><span data-l="en">Choose the format</span><span><span data-l="zh">导出为视频，或导出为实况照片</span><span data-l="en">Export as a video or as a Live Photo</span></span></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/ios-cn-05.jpg" data-src-zh="assets/ios-cn-05.jpg" data-src-en="assets/ios-en-05.jpg" alt="LiveCut：可选删除原始实况照片，释放存储空间" data-alt-zh="LiveCut：可选删除原始实况照片，释放存储空间" data-alt-en="LiveCut: Optionally delete the originals to free up space" width="900" height="1951" loading="lazy">
+      <figcaption><span data-l="zh">导出成功</span><span data-l="en">Export complete</span><span><span data-l="zh">可选删除原始实况照片，释放存储空间</span><span data-l="en">Optionally delete the originals to free up space</span></span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">在 Mac 上</span><span data-l="en">On the Mac</span></h2>
+  <p class="intro"><span data-l="zh">Mac 版提供同样的扫描、合并、剪辑与导出流程，宽屏更适合查看图库和时间线。</span><span data-l="en">The Mac version offers the same scanning, merging, editing, and export flow, and the wide screen suits browsing the library and the timeline.</span></p>
+  <div class="platform">macOS</div>
+  <figure class="mac-hero">
+    <img src="assets/macos-cn-01.jpg" data-src-zh="assets/macos-cn-01.jpg" data-src-en="assets/macos-en-01.jpg" alt="LiveCut macOS：以网格浏览实况照片" data-alt-zh="LiveCut macOS：以网格浏览实况照片" data-alt-en="LiveCut for macOS: browsing Live Photos in a grid" width="1600" height="1040" loading="lazy">
+    <figcaption><span data-l="zh">浏览实况照片</span><span data-l="en">Browse Live Photos</span><span><span data-l="zh">在 Mac 上以网格浏览图库中的实况照片</span><span data-l="en">Browse the Live Photos in your library as a grid on the Mac</span></span></figcaption>
+  </figure>
+  <div class="shots mac">
+    <figure>
+      <img src="assets/macos-cn-02.jpg" data-src-zh="assets/macos-cn-02.jpg" data-src-en="assets/macos-en-02.jpg" alt="LiveCut macOS：拖动裁剪框，选择画面比例；裁剪以元数据保存，可随时还原" data-alt-zh="LiveCut macOS：拖动裁剪框，选择画面比例；裁剪以元数据保存，可随时还原" data-alt-en="LiveCut for macOS: Drag the crop rectangle and pick an aspect ratio; saved as metadata, so it can be reverted" width="1600" height="1040" loading="lazy">
+      <figcaption><span data-l="zh">裁剪构图</span><span data-l="en">Crop the frame</span><span><span data-l="zh">拖动裁剪框，选择画面比例；裁剪以元数据保存，可随时还原</span><span data-l="en">Drag the crop rectangle and pick an aspect ratio; saved as metadata, so it can be reverted</span></span></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/macos-cn-03.jpg" data-src-zh="assets/macos-cn-03.jpg" data-src-en="assets/macos-en-03.jpg" alt="LiveCut macOS：在宽阔的时间线上预览与修剪合并后的片段" data-alt-zh="LiveCut macOS：在宽阔的时间线上预览与修剪合并后的片段" data-alt-en="LiveCut for macOS: Preview and trim the merged clip on a spacious timeline" width="1600" height="1040" loading="lazy">
+      <figcaption><span data-l="zh">时间线剪辑</span><span data-l="en">Trim on the timeline</span><span><span data-l="zh">在宽阔的时间线上预览与修剪合并后的片段</span><span data-l="en">Preview and trim the merged clip on a spacious timeline</span></span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">照片，只留在你的设备上</span><span data-l="en">Your photos stay on your device</span></h2>
+  <p class="intro"><span data-l="zh">LiveCut 不收集任何数据，不接入统计分析或广告，也不需要联网。它只会在你使用相关功能时访问「照片」图库，用于扫描、合并、剪辑和导出实况照片。</span><span data-l="en">LiveCut collects no data, uses no analytics or ads, and does not need a network connection. It accesses your Photo Library only to scan, merge, edit, and export Live Photos.</span> <a href="./privacy.html"><span data-l="zh">查看隐私政策 →</span><span data-l="en">Read the Privacy Policy →</span></a></p>
+</section>
+
+<section class="closing">
+  <h2><span data-l="zh">让一个瞬间，只留一份完整的记录</span><span data-l="en">One moment, one complete record</span></h2>
+  <p><span data-l="zh">把重叠的实况照片拼成一段流畅的画面，再把腾出来的空间留给下一个瞬间。</span><span data-l="en">Stitch overlapping Live Photos into one seamless clip, and keep the space you free up for the next moment.</span></p>
+  <div class="cta">
+    <a class="store-btn" href="https://apps.apple.com/app/id6760590237" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.78c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.97.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.39 0 1.78.74 3 .72 1.24-.02 2.02-1.12 2.78-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.69zM14.1 5.9c.63-.77 1.06-1.83.94-2.9-.91.04-2.01.61-2.67 1.37-.59.68-1.1 1.77-.96 2.81 1.01.08 2.05-.52 2.69-1.28z"/></svg><span><small><span data-l="zh">前往下载</span><span data-l="en">Download on the</span></small><strong>App Store</strong></span></a>
+    <span class="price"><span data-l="zh">一次性买断 · ¥6 / $0.99</span><span data-l="en">One-time purchase · $0.99 / ¥6</span></span>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>LiveCut · <span data-l="zh">实况照片拼接 · 版本 1.0</span><span data-l="en">Stitch LivePhotos · Version 1.0</span></div>
+    <div class="footer-links">
+      <span><span data-l="zh">使用问题与反馈：</span><span data-l="en">Support &amp; Feedback: </span><a href="mailto:hit.zhangjie@gmail.com">hit.zhangjie@gmail.com</a></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="./privacy.html"><span data-l="zh">隐私政策</span><span data-l="en">Privacy Policy</span></a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="/products/"><span data-l="zh">全部产品</span><span data-l="en">All products</span></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.lang-switch button');
+  var meta = {
+    "zh": {
+      "lang": "zh-Hans",
+      "title": "LiveCut — 实况照片拼接 · Stitch LivePhotos",
+      "description": "LiveCut 快速发现并合并重叠的实况照片，拼接为一段流畅视频或新实况照片。支持裁剪、剪辑，释放存储空间——全部在设备端完成，完全隐私。"
+    },
+    "en": {
+      "lang": "en",
+      "title": "LiveCut - Stitch LivePhotos",
+      "description": "Quickly find and merge overlapping Live Photos into one seamless video or Live Photo. Trim, crop, and free up storage — all on device, completely private."
+    }
+  };
+  function apply(lang) {
+    if (lang !== 'en') lang = 'zh';
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', meta[lang].lang);
+    document.title = meta[lang].title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', meta[lang].description);
+    buttons.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-set') === lang ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-alt-zh]').forEach(function (img) {
+      img.setAttribute('alt', lang === 'en' ? img.getAttribute('data-alt-en') : img.getAttribute('data-alt-zh'));
+    });
+    document.querySelectorAll('img[data-src-zh][data-src-en]').forEach(function (img) {
+      var src = lang === 'en' ? img.getAttribute('data-src-en') : img.getAttribute('data-src-zh');
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    });
+    try { localStorage.setItem('livecut-intro-lang', lang); } catch (e) {}
+  }
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () { apply(btn.getAttribute('data-set')); });
+  });
+  var saved = 'zh';
+  try { saved = localStorage.getItem('livecut-intro-lang') || localStorage.getItem('pocketphoto-intro-lang') || 'zh'; } catch (e) {}
+  var q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'zh') saved = q;
+  apply(saved);
+})();
+</script>
+</body>
+</html>

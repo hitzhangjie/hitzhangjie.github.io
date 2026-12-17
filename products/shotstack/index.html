@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShotStack — 截取 &amp; 导出 PDF · Snip &amp; Export to PDF</title>
+<meta name="description" content="ShotStack 框选屏幕固定区域，浏览时按热键逐帧捕获，一键导出 PDF。翻页节奏由你掌控，支持多显示器，完全离线、本地处理。">
+<style>
+  :root { --accent:#4f57c8; --deep:#2c3178; --ink:#161a2b; --muted:#5d6278; --bg:#f5f6fc; --card:#ffffff; --line:#dfe2f3; --tint:#ebedfa; --bar:rgba(245,246,252,.94);
+    --hero:linear-gradient(160deg,#6a74e0 0%,#4f57c8 55%,#2f34a0 100%); }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; }
+  html[data-lang="zh"] [data-l="en"], html[data-lang="en"] [data-l="zh"] { display:none !important; }
+  html[data-lang="en"] body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  img { max-width:100%; height:auto; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  .langbar { position:sticky; top:0; z-index:20; background:var(--bar); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  .langbar .wrap { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:8px; padding-bottom:8px; }
+  .backlink { color:var(--deep); text-decoration:none; font-size:14px; font-weight:600; }
+  .backlink:hover { text-decoration:underline; }
+  .lang-switch { display:flex; padding:3px; border-radius:999px; background:#fff; border:1px solid var(--line); box-shadow:0 4px 14px rgba(10,40,80,.08); }
+  .lang-switch button { appearance:none; border:0; background:transparent; color:var(--deep); font:inherit; font-size:14px; font-weight:600; padding:6px 12px; border-radius:999px; cursor:pointer; }
+  .lang-switch button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+  header.hero { background:var(--hero); color:#fff; padding:56px 0 72px; }
+  .hero-inner { display:flex; gap:36px; align-items:center; flex-wrap:wrap; }
+  .hero-copy { flex:1 1 420px; min-width:0; }
+  .hero-title { display:flex; gap:22px; align-items:center; margin-bottom:18px; }
+  .hero img.icon { width:112px; height:112px; border-radius:26px; box-shadow:0 18px 40px rgba(10,10,40,.32); flex:none; }
+  .hero h1 { font-size:46px; margin:0 0 2px; letter-spacing:.02em; line-height:1.15; }
+  .hero .brand { font-size:18px; opacity:.9; margin:0; letter-spacing:.04em; }
+  .hero p.lead { font-size:24px; font-weight:600; margin:0 0 14px; max-width:640px; line-height:1.45; }
+  .hero p.sub { opacity:.95; margin:0 0 10px; max-width:640px; font-size:17px; }
+  .badges { margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; }
+  .badges > span { border:1px solid rgba(255,255,255,.55); border-radius:999px; padding:4px 14px; font-size:14px; }
+  .cta { margin-top:24px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .store-btn { display:inline-flex; align-items:center; gap:11px; background:#0d0d12; color:#fff; text-decoration:none; border-radius:14px; padding:9px 20px 9px 16px; border:1px solid rgba(255,255,255,.28); box-shadow:0 10px 24px rgba(0,0,0,.22); transition:transform .15s ease, box-shadow .15s ease; }
+  .store-btn:hover { transform:translateY(-1px); box-shadow:0 14px 30px rgba(0,0,0,.28); }
+  .store-btn svg { width:26px; height:26px; fill:#fff; flex:none; }
+  .store-btn small { display:block; font-size:11px; line-height:1.2; opacity:.85; letter-spacing:.02em; }
+  .store-btn strong { display:block; font-size:19px; line-height:1.2; font-weight:600; letter-spacing:.01em; }
+  .cta .price { font-size:14px; opacity:.92; }
+  section { padding:56px 0 8px; }
+  h2 { font-size:30px; margin:0 0 10px; letter-spacing:.01em; }
+  .intro { color:#3d4d5c; margin:0 0 24px; font-size:17px; }
+  .story { background:#fff; border:1px solid var(--line); border-radius:24px; padding:28px 30px; }
+  .story p { margin:0 0 14px; font-size:18px; color:#243240; }
+  .story p:last-child { margin:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px 22px 20px; }
+  .card .glyph { width:46px; height:46px; border-radius:14px; background:var(--tint); display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .card .glyph svg { width:26px; height:26px; stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .card h3 { margin:0 0 8px; font-size:19px; }
+  .card p { margin:0; color:#33424f; }
+  .steps { counter-reset:s; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 20px; }
+  .step::before { counter-increment:s; content:counter(s); display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; align-items:center; justify-content:center; font-weight:600; margin-bottom:8px; }
+  .step h3 { margin:0 0 4px; font-size:17px; }
+  .step p { margin:0; color:#33424f; font-size:15px; }
+  figure { margin:0; text-align:center; }
+  figcaption { margin-top:10px; font-weight:600; }
+  figcaption span { display:block; font-weight:400; color:var(--muted); font-size:14px; margin-top:2px; }
+  .closing { margin-top:56px; background:var(--hero); color:#fff; border-radius:28px; padding:40px 36px; text-align:center; }
+  .closing h2 { margin:0 0 12px; }
+  .closing p { margin:0 auto 24px; font-size:18px; opacity:.96; max-width:680px; }
+  .closing .cta { justify-content:center; margin-top:0; }
+  footer { margin-top:56px; padding:28px 0 40px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+  footer a { color:var(--deep); }
+  .footer-links { margin-top:8px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+  @media (max-width:600px){
+    .hero { padding-top:40px; padding-bottom:52px; }
+    .hero h1{font-size:36px;}
+    .hero p.lead{font-size:21px;}
+    .hero img.icon{width:84px;height:84px;border-radius:20px;}
+    .hero-title { gap:16px; }
+    .story { padding:22px 20px; }
+    .closing { padding:32px 22px; }
+    h2 { font-size:26px; }
+  }
+  .hero-inner { align-items:center; }
+  .hero-shot { flex:1 1 440px; min-width:0; }
+  .hero-shot img { width:100%; border-radius:14px; border:5px solid rgba(255,255,255,.3); box-shadow:0 22px 48px rgba(5,8,50,.4); display:block; background:#fff; }
+  .shots.mac { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px 24px; }
+  .shots.mac figure img { width:100%; border-radius:14px; border:1px solid var(--line); box-shadow:0 16px 36px rgba(20,25,80,.14); display:block; background:#fff; }
+  .usecases { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+  .usecases span { background:#fff; border:1px solid var(--line); color:var(--deep); border-radius:999px; padding:6px 16px; font-size:15px; }
+  @media (max-width:860px){ .hero-shot { flex-basis:100%; } }
+  @media (max-width:720px){ .shots.mac { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div class="langbar"><div class="wrap">
+  <a class="backlink" href="/products/"><span data-l="zh">← 全部产品</span><span data-l="en">← All products</span></a>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-set="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set="en" aria-pressed="false">English</button>
+  </div>
+</div></div>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <div class="hero-title">
+        <img class="icon" src="assets/AppIcon.png" alt="ShotStack 图标" data-alt-zh="ShotStack 图标：蓝紫渐变背景上叠放的画面，汇成一份 PDF" data-alt-en="ShotStack icon: stacked frames flowing into a PDF on a blue-violet gradient">
+        <div>
+          <h1>ShotStack</h1>
+          <p class="brand"><span data-l="zh">截取 &amp; 导出 PDF</span><span data-l="en">Snip &amp; Export to PDF</span></p>
+        </div>
+      </div>
+      <p class="lead"><span data-l="zh">一帧一帧截下来，整理成一份 PDF。</span><span data-l="en">Capture frame by frame, and put it all in one PDF.</span></p>
+      <p class="sub"><span data-l="zh">框选屏幕固定区域，浏览时按热键逐帧捕获，一键导出 PDF。翻页节奏由你掌控，支持多显示器，完全离线、本地处理。</span><span data-l="en">Select a screen region, capture frames with a hotkey as you browse, then export one PDF—manual control, multi-monitor, fully offline on your Mac.</span></p>
+      <div class="badges">
+        <span>macOS</span>
+        <span><span data-l="zh">简体中文 · English</span><span data-l="en">English · 简体中文</span></span>
+        <span>macOS 14+</span>
+        <span><span data-l="zh">一次性买断 ¥6 / $0.99</span><span data-l="en">One-time purchase $0.99 / ¥6</span></span>
+      </div>
+      <div class="cta">
+        <a class="store-btn" href="https://apps.apple.com/app/id6770512587" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.78c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.97.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.39 0 1.78.74 3 .72 1.24-.02 2.02-1.12 2.78-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.69zM14.1 5.9c.63-.77 1.06-1.83.94-2.9-.91.04-2.01.61-2.67 1.37-.59.68-1.1 1.77-.96 2.81 1.01.08 2.05-.52 2.69-1.28z"/></svg><span><small><span data-l="zh">前往下载</span><span data-l="en">Download on the</span></small><strong>Mac App Store</strong></span></a>
+      </div>
+    </div>
+    <div class="hero-shot">
+      <img src="assets/02-session-grid.jpg" alt="ShotStack 主窗口：网格中显示 7 张已捕获的画面" data-alt-zh="ShotStack 主窗口：网格中显示 7 张已捕获的画面" data-alt-en="ShotStack main window: seven captured frames shown in a grid" width="1600" height="1000">
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2><span data-l="zh">为什么做 ShotStack</span><span data-l="en">Why we made ShotStack</span></h2>
+  <div class="story">
+    <p><span data-l="zh">看一份幻灯、一节视频课程，或者一篇排版精美的长文时，我们常常想把其中几页留下来，事后翻看。一张张截图散落在文件夹里，再手动整理成文档，既费时，也容易弄乱顺序。</span><span data-l="en">When you watch a slide deck, a video course, or a beautifully laid-out article, you often want to keep a few pages to look at later. Screenshots scattered across a folder, then assembled into a document by hand, take time and easily end up out of order.</span></p>
+    <p><span data-l="zh">ShotStack 把这件事变得简单：在屏幕上框定一块固定区域，翻到想保留的画面时按一下热键，最后把捕获的画面按顺序导出成一份 PDF。什么时候翻页、截哪一帧，完全由你决定。</span><span data-l="en">ShotStack makes this simple: draw a fixed region on the screen, press a hotkey whenever you reach a frame worth keeping, and export the captured frames in order as a single PDF. When to turn the page and which frame to capture is entirely up to you.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">三步，生成一份 PDF</span><span data-l="en">Three steps to a PDF</span></h2>
+  <div class="steps">
+    <div class="step">
+      <h3><span data-l="zh">框选区域</span><span data-l="en">Select a region</span></h3>
+      <p><span data-l="zh">在任意显示器上划定要截取的矩形区域，也可以直接选择全屏。</span><span data-l="en">Draw the rectangle you want to capture on any display, or choose the full screen.</span></p>
+    </div>
+    <div class="step">
+      <h3><span data-l="zh">按热键捕获</span><span data-l="en">Capture with a hotkey</span></h3>
+      <p><span data-l="zh">一边浏览，一边在画面稳定时按下热键（默认 F），逐帧记录下来。</span><span data-l="en">As you browse, press the hotkey (F by default) whenever the screen is settled, and record it frame by frame.</span></p>
+    </div>
+    <div class="step">
+      <h3><span data-l="zh">整理并导出</span><span data-l="en">Arrange &amp; export</span></h3>
+      <p><span data-l="zh">在网格中检查、调整顺序，然后一键导出为一份 PDF。</span><span data-l="en">Check the frames in the grid, adjust their order, and export them as one PDF.</span></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">节奏由你掌控</span><span data-l="en">You set the pace</span></h2>
+  <div class="grid">
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1" stroke-dasharray="2 2"/></svg></div>
+      <h3><span data-l="zh">框选区域</span><span data-l="en">Select a Region</span></h3>
+      <p><span data-l="zh">在任意显示器上划定固定矩形，支持外接屏；随时重新框选以覆盖旧区域，也可单击选择该屏全屏区域。首次框选时会显示居中的操作指引：拖拽框选、单击全屏、Esc 取消。</span><span data-l="en">Draw a fixed rectangle on any display, including external monitors. Re-select anytime to replace the region, or click to select that display's full screen. On first use, centered on-screen guides explain the options: drag to select, click for full screen, Esc to cancel.</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></div>
+      <h3><span data-l="zh">按你的节奏捕获</span><span data-l="en">Capture on Your Terms</span></h3>
+      <p><span data-l="zh">全局热键捕获（默认 F），即使焦点在其他应用内也可触发；可在设置中自定义热键（A–Z、0–9）并一键恢复默认；支持暂停和恢复捕获；防抖处理避免快速连按产生重复的相邻帧。</span><span data-l="en">Global hotkey capture (F by default) works even when another app has focus. Customize the hotkey (A–Z, 0–9) in Settings and restore the default with one click. Pause and resume anytime, and debouncing prevents accidental double captures.</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>
+      <h3><span data-l="zh">管理会话</span><span data-l="en">Manage Your Session</span></h3>
+      <p><span data-l="zh">网格预览所有已捕获的画面，可调节缩略图大小；导出前可拖拽调整顺序；支持移入待删除、单张或全部恢复，确认后再永久删除；按空格键可快速预览大图。</span><span data-l="en">Preview every captured frame in a grid with adjustable thumbnail size, and drag to reorder before export. Move frames to pending deletion and restore them individually or all at once, then confirm before deleting permanently. Press Space for a quick full-size preview.</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/></svg></div>
+      <h3><span data-l="zh">导出 PDF</span><span data-l="en">Export to PDF</span></h3>
+      <p><span data-l="zh">按当前列表顺序，一页一图生成一份 PDF；通过系统保存对话框自选保存路径与文件名；保持原始纵横比，避免拉伸变形。</span><span data-l="en">Creates one PDF with one image per page, in the current list order. Choose the path and file name in the system save dialog. Aspect ratios are preserved, with no stretching.</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M9 10.5l2 2 4-4"/></svg></div>
+      <h3><span data-l="zh">支持多显示器</span><span data-l="en">Multi-Monitor Ready</span></h3>
+      <p><span data-l="zh">可以在任意一块显示器上框选区域，包括外接显示器，适合一边演示一边记录。</span><span data-l="en">Select a region on any display, including external monitors, so you can present and capture across screens.</span></p>
+    </div>
+    <div class="card">
+      <div class="glyph"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <h3><span data-l="zh">隐私与离线</span><span data-l="en">Privacy &amp; Offline</span></h3>
+      <p><span data-l="zh">所有截图与 PDF 生成均在 Mac 本地完成，无需联网，不上传任何数据。</span><span data-l="en">All capture and PDF generation happens locally on your Mac. No network is required, and nothing is uploaded.</span></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">适合这些场景</span><span data-l="en">Made for moments like these</span></h2>
+  <div class="usecases">
+    <span><span data-l="zh">在线演示与幻灯</span><span data-l="en">Online talks &amp; slides</span></span>
+    <span><span data-l="zh">视频课程与直播</span><span data-l="en">Video courses &amp; streams</span></span>
+    <span><span data-l="zh">技术文章与文档</span><span data-l="en">Technical articles &amp; docs</span></span>
+    <span><span data-l="zh">产品与设计评审</span><span data-l="en">Product &amp; design reviews</span></span>
+    <span><span data-l="zh">操作步骤记录</span><span data-l="en">Step-by-step walkthroughs</span></span>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">界面一览</span><span data-l="en">A look inside</span></h2>
+  <div class="shots mac">
+    <figure>
+      <img src="assets/01-select-region.jpg" alt="ShotStack：拖拽划定固定矩形，或单击选择全屏；按 Esc 取消" data-alt-zh="ShotStack：拖拽划定固定矩形，或单击选择全屏；按 Esc 取消" data-alt-en="ShotStack: Drag to draw a fixed rectangle, click for full screen, or press Esc to cancel" width="1600" height="1000" loading="lazy">
+      <figcaption><span data-l="zh">框选区域</span><span data-l="en">Select a region</span><span><span data-l="zh">拖拽划定固定矩形，或单击选择全屏；按 Esc 取消</span><span data-l="en">Drag to draw a fixed rectangle, click for full screen, or press Esc to cancel</span></span></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/02-session-grid.jpg" alt="ShotStack：网格预览已捕获的画面，可调节缩略图大小、拖拽调整顺序" data-alt-zh="ShotStack：网格预览已捕获的画面，可调节缩略图大小、拖拽调整顺序" data-alt-en="ShotStack: Preview captured frames in a grid, resize thumbnails, and drag to reorder" width="1600" height="1000" loading="lazy">
+      <figcaption><span data-l="zh">会话网格</span><span data-l="en">Session grid</span><span><span data-l="zh">网格预览已捕获的画面，可调节缩略图大小、拖拽调整顺序</span><span data-l="en">Preview captured frames in a grid, resize thumbnails, and drag to reorder</span></span></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/03-export-dialog.jpg" alt="ShotStack：通过系统保存对话框，自选保存位置与文件名" data-alt-zh="ShotStack：通过系统保存对话框，自选保存位置与文件名" data-alt-en="ShotStack: Choose the location and file name in the system save dialog" width="1600" height="1000" loading="lazy">
+      <figcaption><span data-l="zh">导出 PDF</span><span data-l="en">Export to PDF</span><span><span data-l="zh">通过系统保存对话框，自选保存位置与文件名</span><span data-l="en">Choose the location and file name in the system save dialog</span></span></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/04-pdf-preview.jpg" alt="ShotStack：导出的 PDF 一页一图，保持原始纵横比" data-alt-zh="ShotStack：导出的 PDF 一页一图，保持原始纵横比" data-alt-en="ShotStack: The exported PDF has one image per page, with the aspect ratio preserved" width="1600" height="1000" loading="lazy">
+      <figcaption><span data-l="zh">查看 PDF</span><span data-l="en">Review the PDF</span><span><span data-l="zh">导出的 PDF 一页一图，保持原始纵横比</span><span data-l="en">The exported PDF has one image per page, with the aspect ratio preserved</span></span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="zh">截图，只留在你的 Mac 上</span><span data-l="en">Your captures stay on your Mac</span></h2>
+  <p class="intro"><span data-l="zh">ShotStack 不收集任何数据，不接入统计分析或广告，也不需要联网。截取的画面只临时保存在本机，导出的 PDF 只写入你在保存对话框中选择的位置。</span><span data-l="en">ShotStack collects no data, uses no analytics or ads, and does not need a network connection. Captured frames are kept temporarily on your Mac, and exported PDFs are written only where you choose in the save dialog.</span> <a href="./privacy.html"><span data-l="zh">查看隐私政策 →</span><span data-l="en">Read the Privacy Policy →</span></a></p>
+</section>
+
+<section class="closing">
+  <h2><span data-l="zh">把屏幕上的精彩，装订成册</span><span data-l="en">Turn what's on screen into a booklet</span></h2>
+  <p><span data-l="zh">框选、捕获、整理、导出，一份清晰有序的 PDF 就完成了。</span><span data-l="en">Select, capture, arrange, export—and you have a clear, well-ordered PDF.</span></p>
+  <div class="cta">
+    <a class="store-btn" href="https://apps.apple.com/app/id6770512587" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.78c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.97.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.39 0 1.78.74 3 .72 1.24-.02 2.02-1.12 2.78-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.69zM14.1 5.9c.63-.77 1.06-1.83.94-2.9-.91.04-2.01.61-2.67 1.37-.59.68-1.1 1.77-.96 2.81 1.01.08 2.05-.52 2.69-1.28z"/></svg><span><small><span data-l="zh">前往下载</span><span data-l="en">Download on the</span></small><strong>Mac App Store</strong></span></a>
+    <span class="price"><span data-l="zh">一次性买断 · ¥6 / $0.99</span><span data-l="en">One-time purchase · $0.99 / ¥6</span></span>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>ShotStack · <span data-l="zh">截取 &amp; 导出 PDF · 版本 1.0</span><span data-l="en">Snip &amp; Export to PDF · Version 1.0</span></div>
+    <div class="footer-links">
+      <span><span data-l="zh">使用问题与反馈：</span><span data-l="en">Support &amp; Feedback: </span><a href="mailto:hit.zhangjie@gmail.com">hit.zhangjie@gmail.com</a></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="./privacy.html"><span data-l="zh">隐私政策</span><span data-l="en">Privacy Policy</span></a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="/products/"><span data-l="zh">全部产品</span><span data-l="en">All products</span></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.lang-switch button');
+  var meta = {
+    "zh": {
+      "lang": "zh-Hans",
+      "title": "ShotStack — 截取 & 导出 PDF · Snip & Export to PDF",
+      "description": "ShotStack 框选屏幕固定区域，浏览时按热键逐帧捕获，一键导出 PDF。翻页节奏由你掌控，支持多显示器，完全离线、本地处理。"
+    },
+    "en": {
+      "lang": "en",
+      "title": "ShotStack — Snip & Export to PDF",
+      "description": "Select a screen region, capture frames with a hotkey as you browse, then export one PDF—manual control, multi-monitor, fully offline on your Mac."
+    }
+  };
+  function apply(lang) {
+    if (lang !== 'en') lang = 'zh';
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', meta[lang].lang);
+    document.title = meta[lang].title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', meta[lang].description);
+    buttons.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-set') === lang ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-alt-zh]').forEach(function (img) {
+      img.setAttribute('alt', lang === 'en' ? img.getAttribute('data-alt-en') : img.getAttribute('data-alt-zh'));
+    });
+    try { localStorage.setItem('shotstack-intro-lang', lang); } catch (e) {}
+  }
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () { apply(btn.getAttribute('data-set')); });
+  });
+  var saved = 'zh';
+  try { saved = localStorage.getItem('shotstack-intro-lang') || localStorage.getItem('pocketphoto-intro-lang') || 'zh'; } catch (e) {}
+  var q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'zh') saved = q;
+  apply(saved);
+})();
+</script>
+</body>
+</html>

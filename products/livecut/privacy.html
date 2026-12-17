@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隐私政策 — LiveCut</title>
+<meta name="description" content="LiveCut 隐私政策：不收集任何数据，实况照片的扫描、合并、剪辑与导出全部在你的设备上完成。">
+<style>
+  :root { --accent:#8a4f7d; --deep:#4a2a52; --ink:#1d1822; --muted:#6b6070; --bg:#faf6f8; --card:#ffffff; --line:#ecdfe8; --tint:#f6ecf3; --bar:rgba(250,246,248,.94);
+    --hero:linear-gradient(150deg,#6b4378 0%,#4d2f5c 50%,#33234a 100%); }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; }
+  html[data-lang="zh"] [data-l="en"], html[data-lang="en"] [data-l="zh"] { display:none !important; }
+  html[data-lang="en"] body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  img { max-width:100%; height:auto; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  .langbar { position:sticky; top:0; z-index:20; background:var(--bar); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  .langbar .wrap { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:8px; padding-bottom:8px; }
+  .backlink { color:var(--deep); text-decoration:none; font-size:14px; font-weight:600; }
+  .backlink:hover { text-decoration:underline; }
+  .lang-switch { display:flex; padding:3px; border-radius:999px; background:#fff; border:1px solid var(--line); box-shadow:0 4px 14px rgba(10,40,80,.08); }
+  .lang-switch button { appearance:none; border:0; background:transparent; color:var(--deep); font:inherit; font-size:14px; font-weight:600; padding:6px 12px; border-radius:999px; cursor:pointer; }
+  .lang-switch button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+  header.hero { background:var(--hero); color:#fff; padding:56px 0 72px; }
+  .hero-inner { display:flex; gap:36px; align-items:center; flex-wrap:wrap; }
+  .hero-copy { flex:1 1 420px; min-width:0; }
+  .hero-title { display:flex; gap:22px; align-items:center; margin-bottom:18px; }
+  .hero img.icon { width:112px; height:112px; border-radius:26px; box-shadow:0 18px 40px rgba(10,10,40,.32); flex:none; }
+  .hero h1 { font-size:46px; margin:0 0 2px; letter-spacing:.02em; line-height:1.15; }
+  .hero .brand { font-size:18px; opacity:.9; margin:0; letter-spacing:.04em; }
+  .hero p.lead { font-size:24px; font-weight:600; margin:0 0 14px; max-width:640px; line-height:1.45; }
+  .hero p.sub { opacity:.95; margin:0 0 10px; max-width:640px; font-size:17px; }
+  .badges { margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; }
+  .badges > span { border:1px solid rgba(255,255,255,.55); border-radius:999px; padding:4px 14px; font-size:14px; }
+  .cta { margin-top:24px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .store-btn { display:inline-flex; align-items:center; gap:11px; background:#0d0d12; color:#fff; text-decoration:none; border-radius:14px; padding:9px 20px 9px 16px; border:1px solid rgba(255,255,255,.28); box-shadow:0 10px 24px rgba(0,0,0,.22); transition:transform .15s ease, box-shadow .15s ease; }
+  .store-btn:hover { transform:translateY(-1px); box-shadow:0 14px 30px rgba(0,0,0,.28); }
+  .store-btn svg { width:26px; height:26px; fill:#fff; flex:none; }
+  .store-btn small { display:block; font-size:11px; line-height:1.2; opacity:.85; letter-spacing:.02em; }
+  .store-btn strong { display:block; font-size:19px; line-height:1.2; font-weight:600; letter-spacing:.01em; }
+  .cta .price { font-size:14px; opacity:.92; }
+  section { padding:56px 0 8px; }
+  h2 { font-size:30px; margin:0 0 10px; letter-spacing:.01em; }
+  .intro { color:#3d4d5c; margin:0 0 24px; font-size:17px; }
+  .story { background:#fff; border:1px solid var(--line); border-radius:24px; padding:28px 30px; }
+  .story p { margin:0 0 14px; font-size:18px; color:#243240; }
+  .story p:last-child { margin:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px 22px 20px; }
+  .card .glyph { width:46px; height:46px; border-radius:14px; background:var(--tint); display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .card .glyph svg { width:26px; height:26px; stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .card h3 { margin:0 0 8px; font-size:19px; }
+  .card p { margin:0; color:#33424f; }
+  .steps { counter-reset:s; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 20px; }
+  .step::before { counter-increment:s; content:counter(s); display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; align-items:center; justify-content:center; font-weight:600; margin-bottom:8px; }
+  .step h3 { margin:0 0 4px; font-size:17px; }
+  .step p { margin:0; color:#33424f; font-size:15px; }
+  figure { margin:0; text-align:center; }
+  figcaption { margin-top:10px; font-weight:600; }
+  figcaption span { display:block; font-weight:400; color:var(--muted); font-size:14px; margin-top:2px; }
+  .closing { margin-top:56px; background:var(--hero); color:#fff; border-radius:28px; padding:40px 36px; text-align:center; }
+  .closing h2 { margin:0 0 12px; }
+  .closing p { margin:0 auto 24px; font-size:18px; opacity:.96; max-width:680px; }
+  .closing .cta { justify-content:center; margin-top:0; }
+  footer { margin-top:56px; padding:28px 0 40px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+  footer a { color:var(--deep); }
+  .footer-links { margin-top:8px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+  @media (max-width:600px){
+    .hero { padding-top:40px; padding-bottom:52px; }
+    .hero h1{font-size:36px;}
+    .hero p.lead{font-size:21px;}
+    .hero img.icon{width:84px;height:84px;border-radius:20px;}
+    .hero-title { gap:16px; }
+    .story { padding:22px 20px; }
+    .closing { padding:32px 22px; }
+    h2 { font-size:26px; }
+  }
+
+  a { color:var(--deep); }
+  .policy-head { display:flex; gap:18px; align-items:center; padding:44px 0 8px; }
+  .policy-head img.icon { width:72px; height:72px; border-radius:17px; box-shadow:0 10px 24px rgba(10,20,60,.16); }
+  .policy-head h1 { font-size:34px; margin:0 0 2px; letter-spacing:.01em; }
+  .policy-head p { margin:0; color:var(--muted); font-size:15px; }
+  .policy { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:12px 30px 28px; margin-top:24px; }
+  .policy section { padding:22px 0 0; }
+  .policy h2 { font-size:21px; margin:0 0 8px; color:var(--deep); }
+  .policy p { margin:0 0 10px; color:#243240; }
+  .policy p:last-child { margin:0; }
+  .policy ul { margin:4px 0 10px; padding-left:22px; color:#243240; }
+  .policy table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin:6px 0 10px; }
+  .policy th, .policy td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .policy th { background:var(--tint); }
+  .policy tr:last-child td { border-bottom:0; }
+  .summary { background:var(--tint); border-radius:16px; padding:16px 20px; margin-top:22px; font-size:17px; }
+  .back { display:inline-block; margin-top:26px; font-weight:600; text-decoration:none; }
+  .back:hover { text-decoration:underline; }
+  @media (max-width:600px){
+    .policy-head h1 { font-size:28px; }
+    .policy-head img.icon { width:58px; height:58px; border-radius:14px; }
+    .policy { padding:6px 20px 22px; }
+    .policy th, .policy td { padding:10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="langbar"><div class="wrap">
+  <a class="backlink" href="/products/"><span data-l="zh">← 全部产品</span><span data-l="en">← All products</span></a>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-set="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set="en" aria-pressed="false">English</button>
+  </div>
+</div></div>
+
+<main class="wrap">
+
+<div class="policy-head">
+  <img class="icon" src="assets/AppIcon.png" alt="LiveCut 图标" data-alt-zh="LiveCut 图标" data-alt-en="LiveCut icon">
+  <div>
+    <h1><span data-l="zh">隐私政策</span><span data-l="en">Privacy Policy</span></h1>
+    <p><span data-l="zh">LiveCut · 实况照片拼接（cn.terraforge.livecut）</span><span data-l="en">LiveCut · Stitch LivePhotos (cn.terraforge.livecut)</span></p>
+    <p><span data-l="zh">生效日期：2026 年 3 月 16 日</span><span data-l="en">Effective date: March 16, 2026</span></p>
+  </div>
+</div>
+
+<div class="summary">
+  <span data-l="zh">简单来说：LiveCut 不收集你的任何数据。实况照片的扫描、合并、剪辑和导出全部在你的设备上完成，不会上传到任何地方。</span><span data-l="en">In short: LiveCut collects none of your data. Scanning, merging, editing, and exporting Live Photos all happen on your device, and nothing is uploaded anywhere.</span>
+</div>
+
+<article class="policy">
+
+<section>
+  <h2><span data-l="zh">不收集数据</span><span data-l="en">No data collection</span></h2>
+  <p><span data-l="zh">LiveCut 不收集、不存储、不传输、也不分享任何个人数据，包括姓名、邮箱、电话号码等个人信息，使用情况或统计分析数据，设备标识符或广告标识符，位置信息，以及照片、视频等任何媒体内容。使用 LiveCut 不需要注册账号，也不需要登录。</span><span data-l="en">LiveCut does not collect, store, transmit, or share any personal data, including personal information such as your name, email, or phone number, usage or analytics data, device identifiers or advertising IDs, location data, or any media such as photos and videos. No account or sign-in is required to use LiveCut.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">“照片”权限</span><span data-l="en">Photo Library permission</span></h2>
+  <p><span data-l="zh">LiveCut 请求访问“照片”图库，仅用于扫描、合并、剪辑、裁剪和导出实况照片。所有处理完全在你的设备上进行，你的照片和视频不会上传到任何服务器，也不会分享给任何第三方。</span><span data-l="en">LiveCut requests access to your Photo Library solely to scan, merge, trim, crop, and export Live Photos. All processing happens entirely on your device. Your photos and videos are never uploaded to any server or shared with any third party.</span></p>
+  <p><span data-l="zh">导出成功后，你可以选择删除该组中原始的重叠实况照片。只有在你确认后，LiveCut 才会删除它们。</span><span data-l="en">After a successful export, you can choose to delete the original overlapping Live Photos in that group. LiveCut deletes them only after you confirm.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">完全离线</span><span data-l="en">Works offline</span></h2>
+  <p><span data-l="zh">LiveCut 不需要、也不会使用任何网络连接，完全可以离线使用。</span><span data-l="en">LiveCut does not require or use any network connection. It works completely offline.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">没有第三方 SDK，不做追踪</span><span data-l="en">No third-party SDKs or tracking</span></h2>
+  <p><span data-l="zh">LiveCut 不包含任何统计分析、广告、崩溃报告或第三方追踪服务，也不会跨 App 或网站追踪你。</span><span data-l="en">LiveCut does not integrate any third-party analytics, advertising, crash reporting, or tracking services, and it does not track you across apps or websites.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">儿童隐私</span><span data-l="en">Children's privacy</span></h2>
+  <p><span data-l="zh">由于 LiveCut 不收集任何人的数据，它同样不会收集儿童的任何信息。</span><span data-l="en">Because LiveCut does not collect any data from anyone, it likewise collects no information from children.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">政策更新</span><span data-l="en">Changes to this policy</span></h2>
+  <p><span data-l="zh">如果本隐私政策有更新，会在本页面发布新的版本和生效日期。</span><span data-l="en">If this Privacy Policy is updated, the new version and its effective date will be posted on this page.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">联系与支持</span><span data-l="en">Contact &amp; support</span></h2>
+  <p><span data-l="zh">如对本隐私政策有任何疑问，或在使用中遇到问题、有反馈建议，欢迎直接发送邮件给开发者张杰（Jie Zhang）：<a href="mailto:hit.zhangjie@gmail.com">hit.zhangjie@gmail.com</a>。</span><span data-l="en">If you have any questions about this Privacy Policy, run into a problem, or have feedback, please email the developer, Jie Zhang (张杰), directly at <a href="mailto:hit.zhangjie@gmail.com">hit.zhangjie@gmail.com</a>.</span></p>
+</section>
+</article>
+
+<a class="back" href="./"><span data-l="zh">← 返回 LiveCut 产品介绍</span><span data-l="en">← Back to the LiveCut product page</span></a>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><span data-l="zh">LiveCut · 实况照片拼接 · 版本 1.0</span><span data-l="en">LiveCut · Stitch LivePhotos · Version 1.0</span></div>
+    <div class="footer-links">
+      <span><span data-l="zh">使用问题与反馈：</span><span data-l="en">Support &amp; Feedback: </span><a href="mailto:hit.zhangjie@gmail.com">hit.zhangjie@gmail.com</a></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="/products/"><span data-l="zh">全部产品</span><span data-l="en">All products</span></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.lang-switch button');
+  var meta = {
+    "zh": {
+      "lang": "zh-Hans",
+      "title": "隐私政策 — LiveCut",
+      "description": "LiveCut 隐私政策：不收集任何数据，实况照片的扫描、合并、剪辑与导出全部在你的设备上完成。"
+    },
+    "en": {
+      "lang": "en",
+      "title": "Privacy Policy — LiveCut",
+      "description": "LiveCut Privacy Policy: no data is collected, and scanning, merging, editing, and exporting Live Photos all happen on your device."
+    }
+  };
+  function apply(lang) {
+    if (lang !== 'en') lang = 'zh';
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', meta[lang].lang);
+    document.title = meta[lang].title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', meta[lang].description);
+    buttons.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-set') === lang ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-alt-zh]').forEach(function (img) {
+      img.setAttribute('alt', lang === 'en' ? img.getAttribute('data-alt-en') : img.getAttribute('data-alt-zh'));
+    });
+    try { localStorage.setItem('livecut-intro-lang', lang); } catch (e) {}
+  }
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () { apply(btn.getAttribute('data-set')); });
+  });
+  var saved = 'zh';
+  try { saved = localStorage.getItem('livecut-intro-lang') || localStorage.getItem('pocketphoto-intro-lang') || 'zh'; } catch (e) {}
+  var q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'zh') saved = q;
+  apply(saved);
+})();
+</script>
+</body>
+</html>

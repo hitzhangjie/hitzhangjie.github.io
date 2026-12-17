@@ -26,7 +26,8 @@
   .hero p.lead { font-size:24px; font-weight:600; margin:0 0 14px; max-width:640px; line-height:1.45; }
   .hero p.sub { opacity:.95; margin:0 0 10px; max-width:640px; font-size:17px; }
   .badges { margin-top:22px; display:flex; gap:10px; flex-wrap:wrap; }
-  .badges span { border:1px solid rgba(255,255,255,.55); border-radius:999px; padding:4px 14px; font-size:14px; }
+  .badges + .badges { margin-top:10px; }
+  .badges > span { border:1px solid rgba(255,255,255,.55); border-radius:999px; padding:4px 14px; font-size:14px; }
   section { padding:56px 0 8px; }
   h2 { font-size:30px; margin:0 0 10px; letter-spacing:.01em; }
   .intro { color:#3d4d5c; margin:0 0 24px; font-size:17px; }
@@ -91,9 +92,12 @@
       <p class="sub"><span data-l="zh">生⁠命和时⁠间都⁠很宝⁠贵⁠。愿你常能见⁠到爱⁠的人⁠，常能看⁠到喜⁠欢的山⁠水⁠，常能陪⁠伴喜⁠欢的萌⁠宠⁠。</span><span data-l="en">Life and time are precious. We hope you get to see the people you love, the landscapes you cherish, and the pets who keep you company.</span></p>
       <p class="sub"><span data-l="zh">无⁠论是一⁠张照⁠片⁠、一⁠张实⁠况⁠照⁠片⁠，还⁠是一⁠段视⁠频⁠，口⁠袋⁠相⁠册都⁠想帮⁠你把这⁠些精⁠彩瞬⁠间好⁠好留⁠下⁠来⁠。随⁠时掏⁠出手⁠机⁠，翻一⁠翻⁠、看⁠一⁠看⁠，或静⁠静听一⁠听那⁠些美⁠好的回⁠忆⁠。</span><span data-l="en">Whether it is a still photo, a Live Photo, or a video, PocketPhoto is here to help you keep those moments. Whenever you like, take out your phone and browse, watch, or simply listen to the memories that matter.</span></p>
       <div class="badges">
-        <span>iPhone</span><span>iPad</span><span>Mac</span>
+        <span>iPhone</span>
         <span><span data-l="zh">简⁠体中⁠文 · English</span><span data-l="en">English · 简体中文</span></span>
-        <span>iOS 17+ / macOS 14+</span>
+        <span>iOS 17+</span>
+      </div>
+      <div class="badges">
+        <span><span data-l="zh">iPadOS、macOS 版本即将推出</span><span data-l="en">iPadOS &amp; macOS coming soon</span></span>
       </div>
     </div>
     <div class="hero-shot">
@@ -241,7 +245,8 @@
 </section>
 
 <section>
-  <h2><span data-l="zh">在 iPhone、iPad 和 Mac 上</span><span data-l="en">On iPhone, iPad, and Mac</span></h2>
+  <h2><span data-l="zh">iPadOS、macOS 版本即将推出</span><span data-l="en">iPadOS and macOS versions coming soon</span></h2>
+  <p class="intro"><span data-l="zh">口袋相册目前先在 iOS（iPhone）上推出，iPadOS 和 macOS 版本会在后续上线。下表是它们与 iPhone 版在界面上的一些区别。</span><span data-l="en">PocketPhoto launches on iOS (iPhone) first; the iPadOS and macOS versions will follow later. The table below shows some of the ways their interfaces differ from the iPhone version.</span></p>
   <table>
     <tr>
       <th><span data-l="zh">项⁠目</span><span data-l="en"> </span></th>

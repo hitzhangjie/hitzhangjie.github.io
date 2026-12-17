@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隐私政策 — 口袋相册 PocketPhoto</title>
+<meta name="description" content="口袋相册 PocketPhoto 隐私政策：不收集任何个人数据，照片和视频只保存在你选择的文件夹里。">
+<style>
+  :root { --blue:#3aa0f5; --deep:#0b3d6b; --ink:#14202b; --muted:#5b6b7a; --bg:#f4f9fe; --card:#ffffff; --line:#dce9f5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; }
+  html[data-lang="zh"] [data-l="en"], html[data-lang="en"] [data-l="zh"] { display:none !important; }
+  html[data-lang="en"] body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  .langbar { position:sticky; top:0; z-index:20; background:rgba(244,249,254,.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  .langbar .wrap { display:flex; justify-content:flex-end; padding-top:8px; padding-bottom:8px; }
+  .lang-switch { display:flex; padding:3px; border-radius:999px; background:#fff; border:1px solid var(--line); box-shadow:0 4px 14px rgba(10,40,80,.08); }
+  .lang-switch button { appearance:none; border:0; background:transparent; color:var(--deep); font:inherit; font-size:14px; font-weight:600; padding:6px 12px; border-radius:999px; cursor:pointer; }
+  .lang-switch button[aria-pressed="true"] { background:var(--blue); color:#fff; }
+  header.hero { background:linear-gradient(160deg,#5ab4fb 0%,#2f8fe6 55%,#1f6fc0 100%); color:#fff; padding:56px 0 72px; }
+  .hero-inner { display:flex; gap:40px; align-items:center; flex-wrap:wrap; }
+  .hero-inner > div:not(.hero-shot) { flex:1 1 420px; }
+  .hero img.icon { width:168px; height:168px; border-radius:38px; box-shadow:0 18px 40px rgba(0,30,70,.28); }
+  .hero h1 { font-size:46px; margin:0 0 4px; letter-spacing:.02em; }
+  .hero .brand { font-size:18px; opacity:.88; margin:0 0 18px; letter-spacing:.04em; }
+  .hero p.lead { font-size:24px; font-weight:600; margin:0 0 14px; max-width:640px; line-height:1.45; }
+  .hero p.sub { opacity:.95; margin:0 0 10px; max-width:640px; font-size:17px; }
+  .badges { margin-top:22px; display:flex; gap:10px; flex-wrap:wrap; }
+  .badges + .badges { margin-top:10px; }
+  .badges > span { border:1px solid rgba(255,255,255,.55); border-radius:999px; padding:4px 14px; font-size:14px; }
+  section { padding:56px 0 8px; }
+  h2 { font-size:30px; margin:0 0 10px; letter-spacing:.01em; }
+  .intro { color:#3d4d5c; margin:0 0 24px; font-size:17px; }
+  .story { background:#fff; border:1px solid var(--line); border-radius:24px; padding:28px 30px; }
+  .story p { margin:0 0 14px; font-size:18px; color:#243240; }
+  .story p:last-child { margin:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px 22px 20px; }
+  .card .glyph { width:46px; height:46px; border-radius:14px; background:#e6f2fe; display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .card .glyph svg { width:26px; height:26px; stroke:var(--blue); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .card h3 { margin:0 0 8px; font-size:19px; }
+  .card p { margin:0; color:#33424f; }
+  .steps { counter-reset:s; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 20px; }
+  .step::before { counter-increment:s; content:counter(s); display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--blue); color:#fff; align-items:center; justify-content:center; font-weight:600; margin-bottom:8px; }
+  .step h3 { margin:0 0 4px; font-size:17px; }
+  .step p { margin:0; color:#33424f; font-size:15px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eaf4fe; }
+  .hero-shot { margin-left:auto; align-self:flex-start; }
+  .hero-shot img { width:250px; border-radius:34px; border:6px solid rgba(255,255,255,.35); box-shadow:0 22px 48px rgba(0,30,70,.35); display:block; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:26px 20px; }
+  figure { margin:0; text-align:center; }
+  figure img { width:100%; max-width:260px; border-radius:26px; border:1px solid var(--line); box-shadow:0 12px 28px rgba(20,50,90,.14); display:block; margin:0 auto; background:#fff; }
+  figcaption { margin-top:10px; font-weight:600; }
+  figcaption span { display:block; font-weight:400; color:var(--muted); font-size:14px; margin-top:2px; }
+  .videos { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; }
+  .videos video { width:100%; max-width:280px; border-radius:26px; border:1px solid var(--line); box-shadow:0 12px 28px rgba(20,50,90,.14); display:block; margin:0 auto; background:#000; }
+  .videos h3 { text-align:center; margin:12px 0 2px; font-size:17px; }
+  .videos p { text-align:center; color:var(--muted); margin:0; font-size:14px; }
+  .closing { margin-top:56px; background:linear-gradient(160deg,#5ab4fb 0%,#2f8fe6 60%,#1f6fc0 100%); color:#fff; border-radius:28px; padding:40px 36px; text-align:center; }
+  .closing h2 { margin:0 0 12px; }
+  .closing p { margin:0 auto; font-size:18px; opacity:.96; }
+  footer { margin-top:56px; padding:28px 0 40px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+  @media (max-width:600px){
+    .hero { padding-top:40px; }
+    .hero h1{font-size:36px;}
+    .hero p.lead{font-size:21px;}
+    .hero img.icon{width:120px;height:120px;border-radius:28px;}
+    .hero-shot{margin-left:0;}
+    .story { padding:22px 20px; }
+    .closing { padding:32px 22px; }
+  }
+  a { color:var(--deep); }
+  .policy-head { display:flex; gap:18px; align-items:center; padding:44px 0 8px; }
+  .policy-head img.icon { width:72px; height:72px; border-radius:17px; box-shadow:0 10px 24px rgba(10,40,80,.16); }
+  .policy-head h1 { font-size:34px; margin:0 0 2px; letter-spacing:.01em; }
+  .policy-head p { margin:0; color:var(--muted); font-size:15px; }
+  .policy { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:12px 30px 28px; margin-top:24px; }
+  .policy section { padding:22px 0 0; }
+  .policy h2 { font-size:21px; margin:0 0 8px; color:var(--deep); }
+  .policy p { margin:0 0 10px; color:#243240; }
+  .policy p:last-child { margin:0; }
+  .summary { background:#eaf4fe; border-radius:16px; padding:16px 20px; margin-top:22px; font-size:17px; }
+  .back { display:inline-block; margin-top:26px; font-weight:600; text-decoration:none; }
+  .back:hover { text-decoration:underline; }
+  footer a { color:var(--deep); }
+  @media (max-width:600px){
+    .policy-head h1 { font-size:28px; }
+    .policy-head img.icon { width:58px; height:58px; border-radius:14px; }
+    .policy { padding:6px 20px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="langbar"><div class="wrap"><div class="lang-switch" role="group" aria-label="Language">
+  <button type="button" data-set="zh" aria-pressed="true">中文</button>
+  <button type="button" data-set="en" aria-pressed="false">English</button>
+  </div></div>
+</div>
+
+<main class="wrap">
+
+<div class="policy-head">
+  <img class="icon" src="assets/AppIcon.png" alt="口袋相册图标" data-alt-zh="口袋相册图标" data-alt-en="PocketPhoto icon">
+  <div>
+    <h1><span data-l="zh">隐私政策</span><span data-l="en">Privacy Policy</span></h1>
+    <p><span data-l="zh">口袋相册 · PocketPhoto（cn.terraforge.pocketphoto）</span><span data-l="en">PocketPhoto · 口袋相册 (cn.terraforge.pocketphoto)</span></p>
+    <p><span data-l="zh">生效日期：2026 年 12 月</span><span data-l="en">Effective date: December 2026</span></p>
+  </div>
+</div>
+
+<div class="summary">
+  <span data-l="zh">简单来说：口袋相册不收集你的任何数据。你的照片、视频和相册只保存在你自己选择的文件夹里，由你掌控。</span><span data-l="en">In short: PocketPhoto collects none of your data. Your photos, videos, and albums stay in the folder you choose, under your control.</span>
+</div>
+
+<article class="policy">
+
+<section>
+  <h2><span data-l="zh">不收集数据</span><span data-l="en">No data collection</span></h2>
+  <p><span data-l="zh">口袋相册不收集、不存储、不传输、也不分享任何个人数据、照片、视频、使用情况统计、崩溃日志或广告标识符。使用口袋相册不需要注册账号，也不需要登录。</span><span data-l="en">PocketPhoto does not collect, store, transmit, or share any personal data, photos, videos, usage analytics, crash telemetry, or advertising identifiers. No account or sign-in is required to use PocketPhoto.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">本地保存，由你掌控</span><span data-l="en">Stored locally, controlled by you</span></h2>
+  <p><span data-l="zh">你的所有照片、视频、相册及其相关信息，都只保存在你在设备上选择的文件夹里，或者你自己的 iCloud Drive 文件夹里。只有当你选择 iCloud Drive 文件夹时，这些内容才会由 Apple 的 iCloud 同步，并受 Apple 隐私政策的约束。开发者无法访问这些内容。</span><span data-l="en">All of your photos, videos, albums, and their related information remain strictly in the folder you choose on your device, or in your own iCloud Drive folder. Only if you choose an iCloud Drive folder is this content synced by Apple's iCloud, solely under Apple's privacy policy. The developer has no access to this content.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">“照片”权限</span><span data-l="en">Photo Library permission</span></h2>
+  <p><span data-l="zh">只有当你主动把照片或视频导入口袋相册，或者把它们导回系统“照片”App 时，口袋相册才会使用“照片”权限。除此之外，不会读取或修改你的照片图库。</span><span data-l="en">PocketPhoto uses Photo Library access strictly when you explicitly import photos or videos into PocketPhoto, or export them back to the system Photos app. It does not read or change your photo library for any other purpose.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">没有第三方 SDK，不做追踪</span><span data-l="en">No third-party SDKs or tracking</span></h2>
+  <p><span data-l="zh">口袋相册不包含任何统计分析、广告或第三方追踪 SDK，也不会跨 App 或网站追踪你。</span><span data-l="en">PocketPhoto contains no analytics, advertising, or third-party tracking SDKs, and it does not track you across apps or websites.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">儿童隐私</span><span data-l="en">Children's privacy</span></h2>
+  <p><span data-l="zh">由于口袋相册不收集任何数据，它同样不会收集儿童的任何信息。</span><span data-l="en">Because PocketPhoto collects no data, it likewise collects no information from children.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">政策更新</span><span data-l="en">Changes to this policy</span></h2>
+  <p><span data-l="zh">如果本隐私政策有更新，会在本页面发布新的版本和生效日期。</span><span data-l="en">If this Privacy Policy is updated, the new version and its effective date will be posted on this page.</span></p>
+</section>
+
+<section>
+  <h2><span data-l="zh">联系与支持</span><span data-l="en">Contact &amp; support</span></h2>
+  <p><span data-l="zh">如对本隐私政策有任何疑问，或在使用中遇到问题、有反馈建议，欢迎直接发送邮件给开发者张杰（Jie Zhang）：<a href="mailto:hit.zhangjie@gmail.com">hit.zhangjie@gmail.com</a>。</span><span data-l="en">If you have any questions about this Privacy Policy, run into a problem, or have feedback, please email the developer, Jie Zhang (张杰), directly at <a href="mailto:hit.zhangjie@gmail.com">hit.zhangjie@gmail.com</a>.</span></p>
+</section>
+
+</article>
+
+<a class="back" href="./"><span data-l="zh">← 返回口袋相册产品介绍</span><span data-l="en">← Back to the PocketPhoto product page</span></a>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><span data-l="zh">口袋相册 · PocketPhoto · 版本 1.0</span><span data-l="en">PocketPhoto · 口袋相册 · Version 1.0</span></div>
+    <div><span data-l="zh">使用问题与反馈：</span><span data-l="en">Support &amp; Feedback: </span><a href="mailto:hit.zhangjie@gmail.com">hit.zhangjie@gmail.com</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.lang-switch button');
+  var meta = {
+    zh: {
+      lang: 'zh-Hans',
+      title: '隐私政策 — 口袋相册 PocketPhoto',
+      description: '口袋相册 PocketPhoto 隐私政策：不收集任何个人数据，照片和视频只保存在你选择的文件夹里。'
+    },
+    en: {
+      lang: 'en',
+      title: 'Privacy Policy — PocketPhoto',
+      description: 'PocketPhoto Privacy Policy: no personal data is collected, and your photos and videos stay in the folder you choose.'
+    }
+  };
+  function apply(lang) {
+    if (lang !== 'en') lang = 'zh';
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', meta[lang].lang);
+    document.title = meta[lang].title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', meta[lang].description);
+    buttons.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-set') === lang ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-alt-zh]').forEach(function (img) {
+      img.setAttribute('alt', lang === 'en' ? img.getAttribute('data-alt-en') : img.getAttribute('data-alt-zh'));
+    });
+    try { localStorage.setItem('pocketphoto-intro-lang', lang); } catch (e) {}
+  }
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () { apply(btn.getAttribute('data-set')); });
+  });
+  var saved = 'zh';
+  try { saved = localStorage.getItem('pocketphoto-intro-lang') || 'zh'; } catch (e) {}
+  var q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'zh') saved = q;
+  apply(saved);
+})();
+</script>
+</body>
+</html>

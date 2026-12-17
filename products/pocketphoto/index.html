@@ -63,6 +63,8 @@
   .closing h2 { margin:0 0 12px; }
   .closing p { margin:0 auto; font-size:18px; opacity:.96; }
   footer { margin-top:56px; padding:28px 0 40px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+  footer a { color:var(--deep); }
+  .footer-links { margin-top:8px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
   @media (max-width:600px){
     .hero { padding-top:40px; }
     .hero h1{font-size:36px;}
@@ -294,7 +296,14 @@
 </main>
 
 <footer>
-  <div class="wrap"><span data-l="zh">口⁠袋⁠相⁠册 · PocketPhoto · 版⁠本 1.0</span><span data-l="en">PocketPhoto · 口袋相册 · Version 1.0</span></div>
+  <div class="wrap">
+    <div><span data-l="zh">口⁠袋⁠相⁠册 · PocketPhoto · 版⁠本 1.0</span><span data-l="en">PocketPhoto · 口袋相册 · Version 1.0</span></div>
+    <div class="footer-links">
+      <span><span data-l="zh">使用问题与反馈：</span><span data-l="en">Support &amp; Feedback: </span><a href="mailto:hit.zhangjie@gmail.com">hit.zhangjie@gmail.com</a></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="./privacy.html"><span data-l="zh">隐私政策</span><span data-l="en">Privacy Policy</span></a>
+    </div>
+  </div>
 </footer>
 
 <script>
